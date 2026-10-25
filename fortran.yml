@@ -1,0 +1,49 @@
+name: Build and run GERASINAL
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install GNU Fortran
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran
+
+      - name: Compile
+        run: |
+          gfortran \
+            -std=legacy \
+            -ffixed-line-length-none \
+            -fallow-argument-mismatch \
+            -fno-range-check \
+            -O2 \
+            gerasinal.f \
+            -o gerasinal
+
+      - name: Run simulation
+        shell: bash
+        run: |
+          if [[ ! -f RUNFILE.SIN ]]; then
+            echo "RUNFILE.SIN is missing. Compilation succeeded, but execution needs the input files."
+            exit 1
+          fi
+          ./gerasinal
+
+      - name: Upload executable and result files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gerasinal-results
+          if-no-files-found: warn
+          path: |
+            gerasinal
+            *.SAI
+            *.TMP

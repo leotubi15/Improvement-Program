@@ -1,0 +1,37 @@
+# Microsoft Developer Studio Generated Dependency File, included by ANESTWAVE.mak
+
+.\GERACMPLX.FOR : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
+
+.\GERACMPLX2.FOR : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
+
+.\GERACMPLX2V.FOR : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
+
+.\GERACMPLXV.FOR : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
+
+.\GERAFA.FOR : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
+
+.\PNORM.for : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
+
+.\WFIT1.FOR : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
+
+.\WFIT2.FOR : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
+
+.\WFIT4.FOR : \
+	{$(INCLUDE)}"MSIMSL.mod"\
+	
