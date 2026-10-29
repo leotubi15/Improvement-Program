@@ -1,0 +1,1550 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath,amssymb,amsfonts,bm,graphicx,booktabs,longtable,array,tabularx,xcolor,hyperref}
+\usepackage[margin=1in]{geometry}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdftitle={Nonlinear Irregular Waves and Offshore Tubular Tower Response},pdfauthor={Leonardo Sant Anna do Nascimento}}
+\newcommand{\vect}[1]{\boldsymbol{#1}}\newcommand{\mat}[1]{\mathbf{#1}}\newcommand{\E}{\mathbb{E}}\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}\newcommand{\dd}{\mathrm{d}}\newcommand{\ii}{\mathrm{i}}\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\sech}{sech}
+\begin{document}
+\title{Integrated Spectral and Time-Domain Analysis of Nonlinear Irregular Waves and Tubular Offshore Structures: Theory, Extreme Statistics, and a Tower Benchmark}
+\author{Leonardo Sant'Anna do Nascimento\\\small COPPE, Federal University of Rio de Janeiro, Brazil}\date{}\maketitle
+\begin{abstract}This paper consolidates the physical, numerical, and statistical framework for second-order irregular waves and dynamic response of tubular offshore structures, with emphasis on a published shallow-water wind-tower case study. Each governing equation is introduced with its physical purpose, assumptions, and role in the environmental-to-response chain. A comprehensive nomenclature, finite-depth wave theory, Morison loading, finite-element dynamics, implicit and explicit integration, non-Gaussian statistics, extreme-value models, verification requirements, and reproducibility practices are included. The tower geometry and analysis chain are reconstructed from published model data. The paper examines the reported conclusion that neglect of nonlinear free-surface effects may underestimate short-term response parameters, while distinguishing case evidence from universal design rules.\end{abstract}
+\noindent\textbf{Keywords:} nonlinear irregular waves; second-order potential theory; tubular structures; offshore wind tower; Morison equation; extreme response; L-moments; Newmark method
+\section*{Nomenclature and abbreviations}
+\begin{longtable}{p{0.19\textwidth}p{0.73\textwidth}}
+\multicolumn{2}{l}{\textbf{Abbreviations}}\\
+CDF & cumulative distribution function\\
+DOF & degree of freedom\\
+FE/FEA & finite element/finite-element analysis\\
+FFT/IFFT & fast Fourier transform/inverse fast Fourier transform\\
+GEV & generalized extreme-value distribution\\
+GPD & generalized Pareto distribution\\
+HHT-$\alpha$ & Hilber--Hughes--Taylor time-integration method\\
+JONSWAP & Joint North Sea Wave Project spectrum\\
+L-moment & linear moment based on order statistics\\
+PM & Pierson--Moskowitz spectrum\\
+POT & peaks over threshold\\
+QTF & quadratic transfer function\\
+RK4 & fourth-order Runge--Kutta method\\
+SLS/ULS & serviceability/ultimate limit state\\
+\multicolumn{2}{l}{\textbf{Roman symbols}}\\
+$a_i$ & amplitude of wave component $i$\\
+$A$ & displaced cross-sectional area; system matrix when defined locally\\
+$A_e,E,I_e,L_e$ & element area, Young modulus, second moment of area, and length\\
+$C_A,C_D,C_M$ & added-mass, drag, and inertia coefficients\\
+$C_X(\tau)$ & autocovariance function of process $X$\\
+$D,t$ & external diameter and wall thickness\\
+$E[\cdot]$ & expectation operator\\
+$f,f_n$ & frequency and normal distributed force\\
+$F_X,f_X$ & cumulative distribution and probability-density functions\\
+$g$ & gravitational acceleration\\
+$G(x)$ & GEV cumulative distribution\\
+$h$ & still-water depth\\
+$H_s,H_{m0}$ & significant and spectral significant wave heights\\
+$H(y)$ & generalized Pareto excess distribution\\
+$k,k_i$ & wavenumber and component wavenumber\\
+$KC$ & Keulegan--Carpenter number\\
+$\mat K,\mat C,\mat M$ & global stiffness, damping, and mass matrices\\
+$m_j$ & spectral moment of order $j$\\
+$M_b,V_b$ & base bending moment and base shear\\
+$N,N_p$ & number of harmonics and number of peaks\\
+$p$ & hydrodynamic pressure\\
+$q_r,\vect q$ & modal coordinate and modal-coordinate vector\\
+$Q^+_{ij},Q^-_{ij}$ & sum- and difference-frequency QTFs\\
+$Re$ & Reynolds number\\
+$S_\eta,S_X$ & one-sided elevation and response spectra\\
+$t,\Delta t,T$ & time, time step, and record duration\\
+$T_p,T_z,T_n$ & spectral peak, zero-crossing, and natural periods\\
+$u,w,\dot u$ & horizontal velocity, vertical velocity, and horizontal acceleration\\
+$U,U_c$ & wind/reference velocity and current velocity\\
+$Ur$ & Ursell number\\
+$\vect x,\dot{\vect x},\ddot{\vect x}$ & displacement, velocity, and acceleration vectors\\
+$x_{\max},x_{\mathrm{ext}}$ & sample maximum and inferred extreme response\\
+$z$ & vertical coordinate positive upward\\
+\multicolumn{2}{l}{\textbf{Greek symbols and operators}}\\
+$\alpha,\beta,\gamma$ & distribution, spectrum, or integration parameters as defined locally\\
+$\beta_r$ & probability-weighted moment of order $r$\\
+$\gamma_1,\gamma_2$ & skewness and excess kurtosis\\
+$\delta_R$ & relative convergence change in response $R$\\
+$\epsilon$ & perturbation parameter or numerical tolerance\\
+$\varepsilon_i$ & random phase of component $i$\\
+$\eta,\eta^{(1)},\eta^{(2)}$ & total, first-order, and second-order surface elevation\\
+$\theta$ & model-parameter vector\\
+$\lambda_r,\tau_r$ & L-moment and L-moment ratio\\
+$\mu,\sigma,\xi$ & location, scale, and shape parameters\\
+$\nu$ & kinematic viscosity or crossing rate as defined locally\\
+$\rho$ & fluid density\\
+$\Phi,\Phi^{(1)},\Phi^{(2)}$ & total, first-order, and second-order velocity potentials\\
+$\bm\Phi,\vect\phi_r$ & modal matrix and eigenvector of mode $r$\\
+$\omega,\omega_p,\omega_r$ & angular, spectral-peak, and natural angular frequencies\\
+$\zeta_r$ & modal damping ratio\\
+$\nabla,\nabla^2$ & gradient and Laplacian operators\\
+$\Vert\cdot\Vert_2$ & Euclidean norm\\
+\end{longtable}
+\section{Integrated physical and mathematical framework}
+
+\noindent\textit{Section overview.} This section introduces the complete environmental-to-response chain. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers probability conventions, wave mechanics, environmental loading, structural dynamics, and extreme inference. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the interfaces at which modelling errors propagate. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops a consistent notation and hierarchy of assumptions. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the verification logic that connects physical fidelity to design credibility. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+The analysis of tubular offshore structures under irregular environmental loading is intrinsically multidisciplinary.\cite{DNV2026,DeanDalrymple1991,Faltinsen1990} The environmental description is stochastic, the wave field is governed by a boundary-value problem, loading is nonlinear through drag and wet-surface variation, and structural response is filtered by inertia, damping, and stiffness. The governing equations are therefore presented in the order in which information passes through the model, following the reasoning of Nascimento (2016) and the classical hydrodynamic framework of Dean and Dalrymple.
+
+Linear random-wave theory remains the essential reference because it establishes spectral variance, finite-depth dispersion, and Gaussian benchmarks.\cite{LonguetHiggins1952,Ochi1998,Holthuijsen2010} Its limitation in shallow water is physical rather than merely statistical: symmetric harmonic components cannot reproduce crest-trough asymmetry generated by the nonlinear free-surface conditions. The second-order potential solution of Sharma and Dean introduces bound interactions while retaining a computationally tractable spectral representation.\cite{SharmaDean1981}
+
+The structural problem adds a second nonlinearity even when material and geometry remain linear. Morison drag is quadratic in relative velocity, so Gaussian kinematics need not produce Gaussian force.\cite{Morison1950,SumerFredsoe1997,DNV2026} Partial submergence also makes the loaded length time dependent. These mechanisms explain why response skewness, peak distributions, and most-probable extremes require explicit scrutiny rather than automatic use of Gaussian closed forms.
+
+A time-domain formulation is adopted because second-order wave components, current, turbulent wind, wet-length variation, and drag can be retained without equivalent-linearization assumptions. Consistent finite elements transform distributed loading into nodal forces, while Newmark, HHT-$\alpha$, or RK4 advances equilibrium.\cite{Bathe1996,Newmark1959,Hilber1977} Numerical stability alone is insufficient; time-step, mesh, modal, harmonic, and record-length convergence are separate evidence requirements.
+
+The statistical layer completes the engineering chain. Conventional moments, L-moments, crossing theory, translation models, Weibull estimators, block maxima, and POT models describe different stochastic objects.\cite{Rice1944,Hosking1990,HoskingWallis1997,Coles2001} The reported numerical investigation indicates that neglecting shallow-water nonlinearity may underestimate response parameters relevant to ULS and fatigue and that peak-adaptive models can improve extreme estimates, although with estimator variability.\cite{Nascimento2016}
+\section{Introduction}
+
+\noindent\textit{Section overview.} This section introduces the engineering motivation and scope. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers shallow-water nonlinearity, tubular offshore structures, and stochastic response. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the central research questions and practical consequences. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the limits of linear and Gaussian idealizations. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the organization and contribution of the paper. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+The introduction establishes the engineering question that guides all subsequent sections: how nonlinear shallow-water kinematics alters force, structural response, and extreme inference. The next section therefore begins with random-process language, because spectra and response statistics must share one probability convention.
+
+This ordering is deliberate. Hydrodynamic sophistication cannot compensate for an inconsistent stochastic definition, and an advanced tail model cannot recover wave physics omitted upstream. The paper consequently moves from probability to waves, loading, dynamics, and finally extreme estimation.
+
+\subsection{Background and engineering motivation}
+Offshore towers, piles, jack-up legs, monopiles, conductors, and other slender structural systems are subjected to environmental actions that vary over a broad range of temporal and spatial scales. Wind, waves, and current are not deterministic load histories. They are uncertain fields whose statistics depend on climate, water depth, storm evolution, directionality, and the response bandwidth of the structure. A defensible analysis must therefore preserve the chain from environmental description to structural response and from short-term response to extreme-value inference.
+
+The central difficulty is coupling. Wave elevation determines particle velocity and acceleration; these kinematic quantities generate drag and inertia; structural motion changes relative velocity; the resulting nonlinear force excites a structure whose modal properties feed back into the load. The statistical distribution of response is consequently not implied by the wave spectrum alone. Quadratic drag, intermittent wetting, second-order wave terms, and modal filtering may produce skewness, excess kurtosis, and serially dependent peaks.
+
+\subsection{Scope and contribution}
+The study provides a sequential theoretical formulation consistent with the capabilities represented in the supplied computational program, but it does not reproduce source-code routines. Each physical and numerical topic is described independently of implementation language. The contribution is a traceable hierarchy of equations, assumptions, discretizations, estimators, and verification checks. The intended use is research-grade simulation and methodological assessment, not direct certification of a design without site-specific calibration and validation.
+
+\subsection{Organization}
+The paper proceeds from probability and spectral theory to wave and wind models, nonlinear kinematics, hydrodynamic and aerodynamic loads, finite elements, modal analysis, time integration, statistics of peaks and extremes, uncertainty, and verification. Appendices collect derivations, matrix identities, dimensional checks, and recommended reporting templates.
+
+
+\section{Random-Process and Spectral Foundations}
+
+\noindent\textit{Section overview.} This section introduces the stochastic language required by all later developments. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers stationarity, ergodicity, covariance, spectral density, and spectral moments. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the relation between an ensemble and a finite realization. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops normalization, one-sided spectra, and units. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the statistical checks required before physical modelling. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Probability space and stochastic processes}
+Let $(\Omega_s,\mathcal F,\mathbb P)$ be a probability space and let $X(t,\vartheta)$ be a real-valued process, where $\vartheta\in\Omega_s$ denotes an outcome. The mean, autocovariance, and autocorrelation are
+
+\begin{align}
+\mu_X(t)&=\E[X(t)],\\
+C_X(t_1,t_2)&=\E[(X(t_1)-\mu_X(t_1))(X(t_2)-\mu_X(t_2))],\\
+\rho_X(t_1,t_2)&=\frac{C_X(t_1,t_2)}{\sigma_X(t_1)\sigma_X(t_2)}.
+\end{align}
+
+Wide-sense stationarity requires constant mean and covariance dependent only on lag $\tau=t_2-t_1$. Ergodicity is an additional property and must not be assumed merely because a process is stationary. In practical simulation, ensemble moments are often estimated from finite records; this substitution is justified only when record length is large relative to the integral correlation time.
+
+\subsection{Spectral density and Fourier pair}
+For a stationary process, the Wiener--Khinchin relation connects covariance and the two-sided spectrum,
+
+\begin{equation}
+C_X(\tau)=\frac{1}{2\pi}\int_{-\infty}^{\infty}S_X^{(2)}(\omega)e^{\ii\omega\tau}\dd\omega,
+\qquad
+S_X^{(2)}(\omega)=\int_{-\infty}^{\infty}C_X(\tau)e^{-\ii\omega\tau}\dd\tau.
+\end{equation}
+
+For a real process, $S_X^{(2)}(-\omega)=S_X^{(2)}(\omega)$. The one-sided density used in ocean engineering satisfies $S_X(\omega)=2S_X^{(2)}(\omega)$ for $\omega>0$ and
+
+\begin{equation}
+\sigma_X^2=m_0=\int_0^{\infty}S_X(\omega)\dd\omega.
+\end{equation}
+
+Confusion between one-sided and two-sided conventions causes a factor-of-two error in amplitudes and a factor-of-four error in quadratic load variance.
+
+\subsection{Spectral moments, bandwidth, and crossings}
+The moments
+
+\begin{equation}
+m_j=\int_0^\infty \omega^jS_X(\omega)\dd\omega
+\end{equation}
+
+define characteristic rates and periods. For sufficiently smooth Gaussian processes,
+
+\begin{equation}
+\nu_0^+=\frac{1}{2\pi}\sqrt{\frac{m_2}{m_0}},\qquad
+\nu_p=\frac{1}{2\pi}\sqrt{\frac{m_4}{m_2}},\qquad
+\epsilon=\sqrt{1-\frac{m_2^2}{m_0m_4}}.
+\end{equation}
+
+The parameter $\epsilon$ approaches zero for a narrow-band process and increases as the spectrum broadens. Since differentiation weights high frequency, $m_4$ is sensitive to truncation, noise, and an inadequate upper cutoff.
+
+\subsection{Cross-spectral matrices}
+For an $n$-component process $\vect X(t)$, the spectral density matrix $\mat S_{XX}(\omega)$ is Hermitian and positive semidefinite. Its entries satisfy
+
+\begin{equation}
+S_{ij}(\omega)=\gamma_{ij}(\omega)\sqrt{S_{ii}(\omega)S_{jj}(\omega)},\qquad |\gamma_{ij}(\omega)|\le1.
+\end{equation}
+
+A valid synthesis requires all eigenvalues of $\mat S_{XX}$ to be nonnegative. Cholesky or eigenfactorization transforms independent complex Gaussian ordinates into correlated components.
+
+
+\section{Linear Wave Theory in Finite Depth}
+
+\noindent\textit{Section overview.} This section introduces the first-order hydrodynamic reference problem. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers potential flow, boundary conditions, dispersion, and transfer functions. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the role of water depth in particle motion. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the assumptions underlying Airy theory. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the benchmark against which second-order effects are measured. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Linear potential-flow assumptions}
+The fluid is taken as incompressible, inviscid, and irrotational away from boundary layers. The velocity potential satisfies
+
+\begin{equation}
+\nabla^2\Phi=0,
+\end{equation}
+
+with impermeable-bed condition $\partial\Phi/\partial z=0$ at $z=-h$. Linearization of the free-surface conditions about $z=0$ gives
+
+\begin{equation}
+\frac{\partial \eta}{\partial t}=\frac{\partial\Phi}{\partial z},\qquad
+\frac{\partial\Phi}{\partial t}+g\eta=0.
+\end{equation}
+
+A harmonic solution yields the dispersion relation
+
+\begin{equation}
+\omega^2=gk\tanh(kh).
+\end{equation}
+
+The relation is monotone in $k>0$ and may be solved by Newton iteration,
+
+\begin{equation}
+k_{r+1}=k_r-\frac{gk_r\tanh(k_rh)-\omega^2}{g\tanh(k_rh)+gk_rh\sech^2(k_rh)}.
+\end{equation}
+
+\subsection{Phase and group velocities}
+The phase velocity and group velocity are
+
+\begin{equation}
+c=\frac{\omega}{k},\qquad
+c_g=\frac{\partial\omega}{\partial k}=\frac{c}{2}\left(1+\frac{2kh}{\sinh(2kh)}\right).
+\end{equation}
+
+The deep-water limits are $c=g/\omega$ and $c_g=c/2$; the shallow-water limit is $c=c_g=\sqrt{gh}$. These limits are useful verification cases for the numerical dispersion solver.
+
+\subsection{Linear kinematics}
+For component amplitude $a$, phase $\psi=\omega t-kx+\phi$, and $-h\le z\le0$,
+
+\begin{align}
+\eta&=a\cos\psi,\\
+u&=a\omega\frac{\cosh k(z+h)}{\sinh kh}\cos\psi,\\
+w&=a\omega\frac{\sinh k(z+h)}{\sinh kh}\sin\psi,\\
+\dot u&=-a\omega^2\frac{\cosh k(z+h)}{\sinh kh}\sin\psi.
+\end{align}
+
+The transfer function grows toward the free surface and decays with depth. For high $kh$, direct evaluation of hyperbolic functions may overflow; scaled exponentials or asymptotic forms should be used.
+
+\subsection{Dynamic pressure and energy}
+The linear dynamic pressure is
+
+\begin{equation}
+p'(x,z,t)=-\rho\frac{\partial\Phi}{\partial t}
+=\rho ga\frac{\cosh k(z+h)}{\cosh kh}\cos\psi.
+\end{equation}
+
+The average energy per unit horizontal area is $E=\rho gH^2/8$ for a regular wave of height $H=2a$. For an irregular sea, $E=\rho gm_0$ and $H_s\approx4\sqrt{m_0}$ under the Gaussian narrow-band approximation.
+
+
+\section{Parametric Sea-State Spectra and Directionality}
+
+\noindent\textit{Section overview.} This section introduces the conversion of environmental descriptors into spectral energy. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers Pierson--Moskowitz, JONSWAP, directional spreading, and spectral parameters. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the dependence of response on peak period and bandwidth. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the selection and calibration of a spectrum. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the environmental inputs supplied to time-series synthesis. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Pierson--Moskowitz spectrum}
+A convenient frequency-domain form is
+
+\begin{equation}
+S_{PM}(\omega)=\alpha g^2\omega^{-5}\exp\left[-\beta\left(\frac{g}{U\omega}\right)^4\right].
+\end{equation}
+
+An equivalent $H_s$-$T_p$ parameterization is
+
+\begin{equation}
+S_{PM}(\omega)=\frac{5}{16}H_s^2\omega_p^4\omega^{-5}
+\exp\left[-\frac{5}{4}\left(\frac{\omega_p}{\omega}\right)^4\right].
+\end{equation}
+
+The discretized spectrum must be renormalized if the integration interval excludes a material fraction of $m_0$.
+
+\subsection{JONSWAP spectrum}
+The fetch-limited form introduces peak enhancement,
+
+\begin{align}
+S_J(\omega)&=A_\gamma S_{PM}(\omega)\gamma^{r(\omega)},\\
+r(\omega)&=\exp\left[-\frac{(\omega-\omega_p)^2}{2\sigma^2\omega_p^2}\right],\\
+\sigma&=\begin{cases}0.07,&\omega\le\omega_p,\\0.09,&\omega>\omega_p.\end{cases}
+\end{align}
+
+The factor $A_\gamma$ enforces the target variance. Omitting it changes $H_s$ when $\gamma$ is varied.
+
+\subsection{Finite-depth and directional descriptions}
+A directional spectrum is written
+
+\begin{equation}
+S_\eta(\omega,\theta)=S_\eta(\omega)D(\theta\mid\omega),\qquad
+\int_{-\pi}^{\pi}D(\theta\mid\omega)\dd\theta=1.
+\end{equation}
+
+A cosine-power model has
+
+\begin{equation}
+D(\theta)=C_s\cos^{2s}\left(\frac{\theta-\theta_0}{2}\right),
+\end{equation}
+
+where $C_s$ is obtained from a beta-function normalization. Directionality modifies spatial coherence and force correlation, even when the point spectrum remains unchanged.
+
+\subsection{Spectral calibration}
+Given measured ordinates $\widehat S_i$, parameters $\vect\theta$ may be estimated by weighted least squares,
+
+\begin{equation}
+\widehat{\vect\theta}=\arg\min_{\vect\theta}\sum_iw_i[\log\widehat S_i-\log S(\omega_i;\vect\theta)]^2,
+\end{equation}
+
+or by a Whittle likelihood. Diagnostic plots should compare spectral area, peak frequency, bandwidth, and high-frequency moments rather than only visual agreement.
+
+
+\section{Spectral Representation and Time-Series Synthesis}
+
+\noindent\textit{Section overview.} This section introduces the construction of statistically consistent realizations. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers frequency discretization, random phases, recurrence, and FFT-compatible synthesis. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to variance closure and spectral resolution. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops record duration, sampling, and aliasing. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the reproducibility of simulated environmental histories. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Discrete random-phase representation}
+For $N_\omega$ bands of width $\Delta\omega$,
+
+\begin{equation}
+\eta(t)=\sum_{j=1}^{N_\omega}a_j\cos(\omega_jt+\phi_j),\qquad
+a_j=\sqrt{2S_\eta(\omega_j)\Delta\omega},\quad \phi_j\sim U(0,2\pi).
+\end{equation}
+
+Jittering $\omega_j$ within each band can reduce artificial periodicity but removes strict compatibility with a standard equispaced FFT grid. In that case, complex recurrence evaluates the same harmonic sum efficiently over time:
+The following spectral relation converts frequency-domain energy into the response statistic used in the subsequent interpretation.
+
+\begin{equation}
+z_j(t_{n+1})=z_j(t_n)e^{\ii\omega_j\Delta t},\qquad
+\eta(t_n)=\Re\sum_j z_j(t_n).
+\end{equation}
+
+This is a direct spectral representation, not a true IFFT, and its operation count is $\mathcal O(N_\omega N_t)$.
+
+\subsection{True IFFT representation}
+For a uniform grid $\omega_k=k\Delta\omega$ with $\Delta\omega=2\pi/T$, Hermitian coefficients satisfy $X_{N-k}=X_k^*$ and
+
+\begin{equation}
+x_n=\frac1N\sum_{k=0}^{N-1}X_ke^{\ii2\pi kn/N}.
+\end{equation}
+
+The scaling of $X_k$ depends on the FFT convention. Verification is performed by Parseval closure,
+
+\begin{equation}
+\sum_{n=0}^{N-1}|x_n|^2=\frac1N\sum_{k=0}^{N-1}|X_k|^2.
+\end{equation}
+
+\subsection{Sampling and aliasing}
+The Nyquist frequency is $\omega_N=\pi/\Delta t$. The upper environmental cutoff, quadratic sum frequencies, and retained structural modes must remain below $\omega_N$. A conservative accuracy condition is
+
+\begin{equation}
+\Delta t\,\omega_{\max}\le0.2\text{ to }0.3,
+\end{equation}
+
+which is an accuracy criterion rather than a universal stability theorem. Record duration controls the lowest resolvable frequency and the uncertainty of extremes.
+
+\subsection{Statistical convergence}
+For $R$ independent realizations, the ensemble estimate of a statistic $g$ is
+
+\begin{equation}
+\overline g_R=\frac1R\sum_{r=1}^Rg_r,\qquad
+\operatorname{SE}(\overline g_R)=\frac{s_g}{\sqrt R}.
+\end{equation}
+
+Convergence should be reported for variance, skewness, kurtosis, crossing rates, peak correlation, and response maxima. Reusing the same phases across model alternatives is recommended for variance reduction in comparative studies.
+
+
+\section{Second-Order Irregular Waves and Quadratic Interactions}
+
+\noindent\textit{Section overview.} This section introduces the weakly nonlinear extension of the first-order field. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers perturbation ordering, QTFs, sum-frequency and difference-frequency interactions. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to crest-trough asymmetry and bound harmonics. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the validity envelope of second-order theory. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the transfer of nonlinear wave content into loading. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Perturbation expansion}
+Under weak nonlinearity, free-surface elevation and potential are expanded as
+
+\begin{equation}
+\eta=\varepsilon\eta^{(1)}+\varepsilon^2\eta^{(2)}+\mathcal O(\varepsilon^3),\qquad
+\Phi=\varepsilon\Phi^{(1)}+\varepsilon^2\Phi^{(2)}+\mathcal O(\varepsilon^3).
+\end{equation}
+
+Second-order terms contain sum-frequency and difference-frequency interactions. Difference terms may excite slow drift and flexible structural modes, whereas sum terms sharpen crests and flatten troughs.
+
+\subsection{Quadratic transfer functions}
+For complex first-order amplitudes $A_m$,
+
+\begin{align}
+\eta_+^{(2)}(t)&=\Re\sum_{m=1}^{N}\sum_{n=1}^{N}Q_{mn}^+A_mA_ne^{\ii(\omega_m+\omega_n)t},\\
+\eta_-^{(2)}(t)&=\Re\sum_{m=1}^{N}\sum_{n=1}^{N}Q_{mn}^-A_mA_n^*e^{\ii(\omega_m-\omega_n)t}.
+\end{align}
+
+Symmetry requires $Q_{mn}^+=Q_{nm}^+$ and an appropriate conjugate symmetry for the difference kernel. Diagonal terms, zero differences, and double counting need explicit conventions.
+
+\subsection{Direct and condensed summation}
+Direct evaluation requires $\mathcal O(N^2N_t)$ operations. When frequencies occupy uniform bins, pairs with equal sum or difference index can be condensed:
+The following spectral relation converts frequency-domain energy into the response statistic used in the subsequent interpretation.
+
+\begin{equation}
+B_p^+=\sum_{m+n=p}Q_{mn}^+A_mA_n,
+\qquad
+B_q^-=\sum_{m-n=q}Q_{mn}^-A_mA_n^*.
+\end{equation}
+
+The time series then becomes a one-dimensional harmonic sum. The condensed and direct forms must be compared using identical phases and kernels.
+
+\subsection{Second-order kinematics}
+Velocity and acceleration follow by time and spatial differentiation of the second-order potential. If a component is represented by $B e^{\ii\Omega t}$, differentiation gives
+
+\begin{equation}
+\frac{\dd}{\dd t}(Be^{\ii\Omega t})=\ii\Omega Be^{\ii\Omega t},\qquad
+\frac{\dd^2}{\dd t^2}(Be^{\ii\Omega t})=-\Omega^2Be^{\ii\Omega t}.
+\end{equation}
+
+Sign and phase conventions must remain consistent between elevation, velocity, and acceleration. A single-component Stokes-wave test is the preferred analytical check.
+
+\subsection{Validity limits}
+Weakly nonlinear models require moderate steepness and absence of breaking. Indicators include $ka$, $H/h$, Ursell number $Ur=HL^2/h^3$, and proximity to breaking criteria. Extrapolation of subsurface kinematics into the instantaneous crest region should be disclosed and tested against Wheeler stretching or higher-order alternatives.
+
+
+\section{Wind Field, Harris Turbulence, and Aerodynamic Loading}
+
+\noindent\textit{Section overview.} This section introduces the atmospheric loading component of the coupled environment. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers mean wind, turbulence spectra, coherence, aerodynamic drag, and spatial variation. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the separation between deterministic and fluctuating wind. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the compatibility of wind and wave simulation grids. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the contribution of atmospheric load to tower response. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Mean wind profiles}
+Two common profiles are
+
+\begin{equation}
+\overline U(z)=U_r\left(\frac{z}{z_r}\right)^\alpha,
+\qquad
+\overline U(z)=\frac{u_*}{\kappa}\ln\left(\frac{z-d}{z_0}\right).
+\end{equation}
+
+The power-law exponent and roughness length depend on stability, surface condition, and averaging duration. They should be calibrated rather than treated as universal constants.
+
+\subsection{Harris-type turbulence spectrum}
+A general Harris form may be represented as
+
+\begin{equation}
+S_u(f)=\frac{4C_mU L}{[2+(fL/U)^2]^{5/6}},
+\end{equation}
+
+subject to the exact frequency convention used for $f$ or $\omega$. Dimensional analysis requires $S_u$ to have units of velocity squared per frequency. The integral must recover the target variance.
+
+\subsection{Coherence and correlated synthesis}
+For elevations $z_i$ and $z_j$,
+
+\begin{equation}
+\gamma_{ij}(f)=\exp\left[-C_c\frac{f|z_i-z_j|}{\overline U}\right],
+\end{equation}
+
+and the cross-spectrum is
+
+\begin{equation}
+S_{ij}(f)=\gamma_{ij}(f)\sqrt{S_i(f)S_j(f)}e^{-\ii2\pi f\tau_{ij}}.
+\end{equation}
+
+At each frequency, factorization $\mat S=\mat L\mat L^H$ gives $\widehat{\vect u}=\mat L\vect\xi$, with independent complex Gaussian $\vect\xi$.
+
+\subsection{Aerodynamic force}
+A quasi-steady drag model is
+
+\begin{equation}
+F_a(t)=\frac12\rho_aC_SA_p|U(t)-\dot x_s(t)|[U(t)-\dot x_s(t)].
+\end{equation}
+
+Linearization about mean speed $\overline U$ yields an aerodynamic damping contribution proportional to $\rho_aC_SA_p\overline U$. The full quadratic form should be retained when response non-Gaussianity is of interest.
+
+
+\section{Morison-Type Hydrodynamic Loading}
+
+\noindent\textit{Section overview.} This section introduces the transformation from fluid kinematics to member force. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers drag, inertia, relative motion, added mass, wet length, and nodal mapping. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the nonlinear consequences of the quadratic velocity term. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the consistency required between external force and structural mass. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the equilibrium and dimensional checks applied to hydrodynamic load. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Fixed and moving-member forms}
+For a circular member of diameter $D$ and displaced area $A_D=\pi D^2/4$,
+
+\begin{equation}
+q(t)=\frac12\rho C_DD|U_r|U_r+\rho C_MA_D\dot u-\rho(C_M-1)A_D\ddot x_s,
+\end{equation}
+
+where $U_r=u+U_c-\dot x_s$. Alternative conventions combine the structural-acceleration term with the left-hand-side mass matrix. The chosen convention must avoid double counting added mass.
+
+\subsection{Dimensionless parameters}
+The influential groups are
+
+\begin{equation}
+KC=\frac{U_mT}{D},\qquad Re=\frac{U_mD}{\nu},\qquad \beta=\frac{Re}{KC}=\frac{D^2}{\nu T}.
+\end{equation}
+
+The coefficients $C_D$ and $C_M$ depend on roughness, KC, Reynolds number, proximity to boundaries, free-surface effects, and wave-current interaction. Constant coefficients are an engineering approximation and a major source of uncertainty.
+
+\subsection{Statistical structure of quadratic drag}
+If $U\sim N(0,\sigma_U^2)$, the mean of $|U|U$ is zero and
+
+\begin{equation}
+\E[(|U|U)^2]=\E[U^4]=3\sigma_U^4.
+\end{equation}
+
+With nonzero mean current, odd moments no longer vanish. For $U_r=\mu_U+\sigma_UZ$, the expected drag can be obtained from truncated-normal moments or numerical quadrature. This illustrates why current changes both mean load and fluctuation intensity.
+
+\subsection{Wetting and load integration}
+The instantaneous wetted interval terminates at $z=\eta(t)$. The consistent element load is
+
+\begin{equation}
+\vect f_e(t)=\int_{L_e\cap\Omega_w(t)}\mat N^T(s)q(s,t)\dd s.
+\end{equation}
+
+Discontinuous wetting can inject high-frequency content. Smoothing the wetting function may improve numerical behavior but changes the physical model and must be studied by refinement.
+
+\subsection{Linearization for response estimates}
+Equivalent linearization replaces drag by $c_hU_r$ with
+
+\begin{equation}
+c_h=\frac{\E[q_DU_r]}{\E[U_r^2]}.
+\end{equation}
+
+For zero-mean Gaussian velocity,
+
+\begin{equation}
+c_h=\frac12\rho C_DD\frac{\E[|U|U^2]}{\sigma_U^2}
+=\rho C_DD\sigma_U\sqrt{\frac{2}{\pi}}.
+\end{equation}
+
+The approximation is useful for FRF studies but cannot reproduce non-Gaussian tails.
+
+
+\section{Finite-Element Formulation for Slender Structures}
+
+\noindent\textit{Section overview.} This section introduces the spatial discretization of the tubular structural system. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers beam kinematics, element stiffness, consistent mass, coordinate transformations, and assembly. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the representation of distributed environmental force. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the treatment of restraints and concentrated masses. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the structural model on which modal and transient analyses operate. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Planar frame element}
+For local degrees of freedom $[u_1,v_1,\theta_1,u_2,v_2,\theta_2]^T$, the Euler--Bernoulli stiffness matrix combines axial and bending terms. The bending block is
+
+\begin{equation}
+\mat K_b=\frac{EI}{L^3}\begin{bmatrix}
+12&6L&-12&6L\\6L&4L^2&-6L&2L^2\\-12&-6L&12&-6L\\6L&2L^2&-6L&4L^2
+\end{bmatrix}.
+\end{equation}
+
+The axial block has $EA/L$ multiplying $\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$. Transformation to global axes uses $\mat K_e^g=\mat T^T\mat K_e^l\mat T$.
+
+\subsection{Consistent mass}
+The bending consistent-mass matrix is
+
+\begin{equation}
+\mat M_b=\frac{\rho_AL}{420}\begin{bmatrix}
+156&22L&54&-13L\\22L&4L^2&13L&-3L^2\\54&13L&156&-22L\\-13L&-3L^2&-22L&4L^2
+\end{bmatrix}.
+\end{equation}
+
+Consistent mass generally predicts modal properties more accurately than lumped mass for the same mesh. Added hydrodynamic mass may be assembled consistently or treated through the force model, but not both.
+
+\subsection{Truss and spring contributions}
+A two-dimensional truss contributes only axial stiffness in local coordinates. A translational or rotational spring between paired degrees of freedom has
+
+\begin{equation}
+\mat K_s=k\begin{bmatrix}1&-1\\-1&1\end{bmatrix}.
+\end{equation}
+
+Springs may represent foundation compliance, braces, or localized connections. Their units and associated degrees of freedom must be explicit.
+
+\subsection{Global assembly and constraints}
+Using Boolean connectivity matrices $\mat A_e$,
+
+\begin{equation}
+\mat K=\sum_e\mat A_e^T\mat K_e\mat A_e,
+\qquad
+\mat M=\sum_e\mat A_e^T\mat M_e\mat A_e,
+\qquad
+\vect f=\sum_e\mat A_e^T\vect f_e.
+\end{equation}
+
+Constraint elimination is preferred to artificial diagonal values in eigenanalysis. The assembled unconstrained matrices should be symmetric, and the constrained mass matrix should remain positive definite.
+
+\subsection{Internal forces and reactions}
+Element forces are recovered from
+
+\begin{equation}
+\vect s_e=\mat K_e^l\vect u_e^l-\vect f_{e,\mathrm{eq}}^l.
+\end{equation}
+
+Support reactions follow from the complete equilibrium equation before restrained degrees are removed. Dynamic reactions include inertia and damping effects when those contributions act at the supports.
+
+
+\section{Modal Analysis, Damping, and Model Reduction}
+
+\noindent\textit{Section overview.} This section introduces the identification of structural time scales and dominant response shapes. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers the generalized eigenproblem, orthogonality, effective mass, damping, and truncation. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the physical interpretation of retained modes. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the difference between displacement and internal-force convergence. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the reduced basis used when modal integration is selected. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Generalized eigenproblem}
+Undamped free vibration satisfies
+
+\begin{equation}
+(\mat K-\omega_r^2\mat M)\vect\phi_r=\vect0.
+\end{equation}
+
+For symmetric positive-definite $\mat M$ and semidefinite $\mat K$, real nonnegative eigenvalues are expected after appropriate constraints. Mass normalization gives
+
+\begin{equation}
+\vect\phi_r^T\mat M\vect\phi_s=\delta_{rs},\qquad
+\vect\phi_r^T\mat K\vect\phi_s=\omega_r^2\delta_{rs}.
+\end{equation}
+
+\subsection{Modal projection}
+With $\vect x\approx\bm\Phi\vect q$,
+
+\begin{equation}
+\mat M_m\ddot{\vect q}+\mat C_m\dot{\vect q}+\mat K_m\vect q=\bm\Phi^T\vect f(t),
+\end{equation}
+
+where $\mat M_m=\bm\Phi^T\mat M\bm\Phi$. Classical damping makes $\mat C_m$ diagonal. Nonproportional damping requires coupled modal equations or a state-space eigensolution.
+
+\subsection{Participation and truncation}
+For influence vector $\vect r$, the participation factor and effective mass are
+
+\begin{equation}
+\Gamma_j=\frac{\vect\phi_j^T\mat M\vect r}{\vect\phi_j^T\mat M\vect\phi_j},\qquad
+M_j^*=\Gamma_j^2\vect\phi_j^T\mat M\vect\phi_j.
+\end{equation}
+
+A modal basis should be selected by cumulative effective mass and by direct convergence of the response quantity, especially local bending moments.
+
+\subsection{Rayleigh damping}
+For $\mat C=\alpha_M\mat M+\alpha_K\mat K$,
+
+\begin{equation}
+\zeta(\omega)=\frac12\left(\frac{\alpha_M}{\omega}+\alpha_K\omega\right).
+\end{equation}
+
+Specifying damping at two frequencies gives a two-equation system. Rayleigh damping may overdamp modes outside the calibration interval, so the resulting curve should always be plotted.
+
+\subsection{Eigenpair verification}
+Each eigenpair is assessed by
+
+\begin{equation}
+r_j=\frac{\lVert \mat K\vect\phi_j-\omega_j^2\mat M\vect\phi_j\lVert _2}{\lVert \mat K\vect\phi_j\lVert _2+\omega_j^2\lVert \mat M\vect\phi_j\lVert _2}.
+\end{equation}
+
+Orthogonality matrices $\bm\Phi^T\mat M\bm\Phi$ and $\bm\Phi^T\mat K\bm\Phi$ reveal scaling and ordering errors.
+
+
+\section{Explicit Time Integration by Runge--Kutta}
+
+\noindent\textit{Section overview.} This section introduces the direct advancement of the first-order state equations. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers state-space conversion, RK4 stages, stability, accuracy, and computational cost. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the time-step restrictions of an explicit scheme. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the handling of time-dependent nonlinear load. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the verification of an RK4 implementation against simpler benchmarks. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{State-space representation}
+The second-order system
+
+\begin{equation}
+\mat M\ddot{\vect x}+\mat C\dot{\vect x}+\mat K\vect x=\vect f(t)
+\end{equation}
+
+becomes
+
+\begin{equation}
+\dot{\vect y}=\begin{bmatrix}\mat0&\mat I\\-\mat M^{-1}\mat K&-\mat M^{-1}\mat C\end{bmatrix}\vect y+
+\begin{bmatrix}\mat0\\\mat M^{-1}\end{bmatrix}\vect f(t),\quad
+\vect y=\begin{bmatrix}\vect x\\\dot{\vect x}\end{bmatrix}.
+\end{equation}
+
+Explicit formation of $\mat M^{-1}$ is unnecessary; linear solves are preferred.
+
+\subsection{Classical RK4}
+For $\dot{\vect y}=\vect g(t,\vect y)$,
+
+\begin{align}
+\vect k_1&=\vect g(t_n,\vect y_n),\\
+\vect k_2&=\vect g(t_n+\tfrac12\Delta t,\vect y_n+\tfrac12\Delta t\vect k_1),\\
+\vect k_3&=\vect g(t_n+\tfrac12\Delta t,\vect y_n+\tfrac12\Delta t\vect k_2),\\
+\vect k_4&=\vect g(t_n+\Delta t,\vect y_n+\Delta t\vect k_3),\\
+\vect y_{n+1}&=\vect y_n+\frac{\Delta t}{6}(\vect k_1+2\vect k_2+2\vect k_3+\vect k_4).
+\end{align}
+
+If the force depends on structural velocity, it should be recomputed at each RK stage for a fully coupled fourth-order treatment. Holding nonlinear force constant across the step reduces effective order.
+
+\subsection{Stability and accuracy}
+For $y'=\lambda y$, RK4 has amplification
+
+\begin{equation}
+R(z)=1+z+\frac{z^2}{2}+\frac{z^3}{6}+\frac{z^4}{24},\qquad z=\lambda\Delta t.
+\end{equation}
+
+Stability requires $|R(z)|\le1$. For undamped oscillation, the imaginary-axis stability boundary is finite; high structural modes therefore constrain the time step even when they contribute little to response.
+
+\subsection{Modal RK4}
+For mode $r$,
+
+\begin{equation}
+\ddot q_r+2\zeta_r\omega_r\dot q_r+\omega_r^2q_r=p_r(t),
+\end{equation}
+
+and the first-order state is $[q_r,\dot q_r]^T$. Modal coordinates reduce the size of the explicit system, but reconstruction of relative velocity may require physical velocities at all loaded elevations.
+
+
+\section{Implicit Integration by Newmark and HHT-$\alpha$}
+
+\noindent\textit{Section overview.} This section introduces the implicit advancement of structural equilibrium. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers Newmark parameters, effective stiffness, HHT numerical dissipation, and iteration. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the conditions for stability and second-order accuracy. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the distinction between physical and algorithmic damping. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the time-integration choices used for the tower application. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Newmark kinematic assumptions}
+The Newmark family defines
+
+\begin{align}
+\vect x_{n+1}&=\vect x_n+\Delta t\vect v_n+\Delta t^2[(\tfrac12-\beta)\vect a_n+\beta\vect a_{n+1}],\\
+\vect v_{n+1}&=\vect v_n+\Delta t[(1-\gamma)\vect a_n+\gamma\vect a_{n+1}].
+\end{align}
+
+Average acceleration uses $(\beta,\gamma)=(1/4,1/2)$ and is second-order accurate and unconditionally stable for linear systems.
+
+\subsection{Effective equilibrium equation}
+Define
+
+\begin{equation}
+a_0=\frac{1}{\beta\Delta t^2},\quad a_1=\frac{\gamma}{\beta\Delta t},\quad
+a_2=\frac{1}{\beta\Delta t},\quad a_3=\frac{1}{2\beta}-1,
+\end{equation}
+
+and corresponding velocity constants. The effective matrix is
+
+\begin{equation}
+\mat K_{\mathrm{eff}}=\mat K+a_1\mat C+a_0\mat M.
+\end{equation}
+
+For linear time-invariant systems it is factorized once. When hydrodynamic force depends on response, equilibrium may require iteration at each step.
+
+\subsection{Nonlinear iteration}
+A residual form is
+
+\begin{equation}
+\vect R(\vect x_{n+1})=\vect f_{n+1}(\vect x_{n+1},\vect v_{n+1})-\mat M\vect a_{n+1}-\mat C\vect v_{n+1}-\mat K\vect x_{n+1}.
+\end{equation}
+
+Newton iteration uses
+
+\begin{equation}
+\mat K_T^{(i)}\Delta\vect x^{(i)}=\vect R^{(i)},\qquad
+\vect x^{(i+1)}=\vect x^{(i)}+\Delta\vect x^{(i)}.
+\end{equation}
+
+Both absolute and relative residual norms should be checked.
+
+\subsection{HHT-$\alpha$ method}
+One common sign convention writes equilibrium as
+
+\begin{equation}
+\mat M\vect a_{n+1}+(1+\alpha)[\mat C\vect v_{n+1}+\mat K\vect x_{n+1}]-\alpha[\mat C\vect v_n+\mat K\vect x_n]
+=(1+\alpha)\vect f_{n+1}-\alpha\vect f_n,
+\end{equation}
+
+with $-1/3\le\alpha\le0$, $\gamma=1/2-\alpha$, and $\beta=(1-\alpha)^2/4$. Other literature uses the opposite sign for $\alpha$; the convention must be stated.
+
+\subsection{Energy and cross-solver checks}
+For the linear unforced system,
+
+\begin{equation}
+E_n=\frac12\vect v_n^T\mat M\vect v_n+\frac12\vect x_n^T\mat K\vect x_n.
+\end{equation}
+
+Newmark average acceleration conserves an algorithmic energy in the undamped linear case, whereas HHT intentionally dissipates high-frequency content. RK4 and Newmark solutions should converge to one another under time-step refinement.
+
+
+\section{Response Statistics, Peaks, and L-Moments}
+
+\noindent\textit{Section overview.} This section introduces the statistical description of computed response histories. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers central moments, skewness, kurtosis, local peaks, order statistics, and L-moments. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the distinction between the parent process and extracted peak samples. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the sensitivity of estimators to isolated observations. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the diagnostics that guide subsequent extreme-value selection. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+Once a verified response history is available, the question changes from mechanics to inference.\cite{Coles2001,Embrechts1997,HaverWinterstein2009} This section separates parent-process statistics, local peaks, threshold clusters, and event maxima because each sample supports a different probability model.
+
+Conventional moments diagnose asymmetry and tail weight, while L-moments provide a more robust complementary description. The following extreme sections use these diagnostics to decide whether Gaussian benchmarks, translation models, Weibull fits, GEV, or POT are defensible.
+
+\subsection{Conventional sample moments}
+For observations $x_i$,
+
+\begin{align}
+\overline x&=\frac1n\sum_i x_i,\\
+s^2&=\frac1{n-1}\sum_i(x_i-\overline x)^2,\\
+\widehat\gamma_1&=\frac{n}{(n-1)(n-2)}\sum_i\left(\frac{x_i-\overline x}{s}\right)^3.
+\end{align}
+
+Kurtosis estimators require similar finite-sample correction. Zero-valued physical observations must not be discarded unless they are documented missing-data codes.
+
+\subsection{Probability-weighted moments and L-moments}
+Probability-weighted moments are
+
+\begin{equation}
+\beta_r=\E[X F_X(X)^r].
+\end{equation}
+
+The first four L-moments are
+
+\begin{align}
+\lambda_1&=\beta_0,\\
+\lambda_2&=2\beta_1-\beta_0,\\
+\lambda_3&=6\beta_2-6\beta_1+\beta_0,\\
+\lambda_4&=20\beta_3-30\beta_2+12\beta_1-\beta_0.
+\end{align}
+
+Dimensionless ratios are $\tau_3=\lambda_3/\lambda_2$ and $\tau_4=\lambda_4/\lambda_2$. L-moments are less sensitive to a few large observations than conventional third and fourth moments.
+
+\subsection{Peak extraction}
+A cycle peak may be defined between successive mean or zero upcrossings. If crossing times are interpolated linearly, the peak sequence is
+
+\begin{equation}
+P_j=\max_{t\in[t_j^+,t_{j+1}^+]}X(t).
+\end{equation}
+
+The choice of reference level changes peak count and dependence. Local maxima above the mean are not always equivalent to cycle maxima.
+
+\subsection{Dependence diagnostics}
+Peak autocorrelation at lag $k$ is
+
+\begin{equation}
+\widehat\rho_P(k)=\frac{\sum_{j=1}^{n-k}(P_j-\overline P)(P_{j+k}-\overline P)}{\sum_{j=1}^{n}(P_j-\overline P)^2}.
+\end{equation}
+
+Confidence limits should account for the effective sample size. Dependence affects uncertainty and the conversion from number of peaks to return period.
+
+
+\section{Rice Theory and Short-Term Extreme Response}
+
+\noindent\textit{Section overview.} This section introduces the analytical Gaussian benchmark for crossings and maxima. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers spectral bandwidth, crossing rates, peak density, and short-term extreme approximation. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the conditions under which Rice theory is applicable. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the role of derivative variance and smoothness. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the benchmark used to quantify non-Gaussian departure. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Rice upcrossing theory}
+For a stationary differentiable Gaussian process with mean zero, the upcrossing rate of level $u$ is
+
+\begin{equation}
+\nu_u^+=\int_0^\infty \dot x\,f_{X,\dot X}(u,\dot x)\dd\dot x
+=\frac{1}{2\pi}\sqrt{\frac{m_2}{m_0}}\exp\left(-\frac{u^2}{2m_0}\right).
+\end{equation}
+
+For high levels and weak clustering,
+
+\begin{equation}
+\mathbb P(M_T\le u)\approx\exp[-T\nu_u^+].
+\end{equation}
+
+Setting $T\nu_u^+=1$ gives a most-probable extreme approximation.
+
+\subsection{Distribution of peaks}
+The exact Gaussian peak-height distribution depends on spectral bandwidth. With $\alpha=m_2/\sqrt{m_0m_4}$ and normalized level $z=x/\sqrt{m_0}$, a Rice-type expression combines a Gaussian term and a bandwidth-dependent tail. The narrow-band limit approaches a Rayleigh amplitude distribution, whereas broad-band processes have more numerous and less coherent local maxima.
+
+\subsection{Expected maximum and Gumbel scaling}
+For $N$ approximately independent high peaks, the normalizing level is approximately
+
+\begin{equation}
+b_N=\sqrt{2\ln N}-\frac{\ln\ln N+\ln(4\pi)}{2\sqrt{2\ln N}},
+\qquad a_N\approx\frac1{b_N}.
+\end{equation}
+
+The expected normalized maximum is $b_N+\gamma_Ea_N$, with Euler's constant $\gamma_E$. This is an asymptotic approximation and should be checked against simulation for finite duration.
+
+\subsection{Dependent peak corrections}
+For a first-order Markov approximation,
+
+\begin{equation}
+\mathbb P(P_1\le u,\ldots,P_N\le u)
+\approx F_P(u)\left[\frac{F_{P_1,P_2}(u,u)}{F_P(u)}\right]^{N-1}.
+\end{equation}
+
+A Gaussian-copula or Nataf mapping converts marginal peak probabilities into correlated standard-normal probabilities. Positive correlation generally reduces the effective number of independent peaks.
+
+
+\section{Hermite and L-Hermite Models for Non-Gaussian Response}
+
+\noindent\textit{Section overview.} This section introduces the transformation of Gaussian reference variables into asymmetric response models. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers Hermite polynomials, moment matching, L-moment calibration, monotonicity, and inversion. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the representation of skewness and kurtosis. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the difference between marginal fitting and temporal dependence. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the practical limits of polynomial translation models. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Hermite translation model}
+Let $Z\sim N(0,1)$ and define
+
+\begin{equation}
+Y=a_1Z+a_2(Z^2-1)+a_3(Z^3-3Z).
+\end{equation}
+
+The Hermite basis is orthogonal under Gaussian weighting. Consequently,
+
+\begin{equation}
+\Var(Y)=a_1^2+2a_2^2+6a_3^2.
+\end{equation}
+
+The coefficients are selected to match variance, skewness, and kurtosis through nonlinear polynomial equations.
+
+\subsection{Moment equations}
+The third and fourth raw central moments are obtained from expectations of Gaussian powers, $\E[Z^{2r}]=(2r-1)!!$ and $\E[Z^{2r+1}]=0$. A nonlinear system
+
+\begin{equation}
+\vect F(a_1,a_2,a_3)=\begin{bmatrix}\Var(Y)-1\\\E[Y^3]-\gamma_1\\\E[Y^4]-\gamma_2-3\end{bmatrix}=\vect0
+\end{equation}
+
+is solved by Newton iteration with line search. The Jacobian should be evaluated analytically or by verified automatic differentiation.
+
+\subsection{Monotonicity}
+The transformation derivative is
+
+\begin{equation}
+\frac{\dd Y}{\dd Z}=a_1+2a_2Z+3a_3(Z^2-1).
+\end{equation}
+
+Global monotonicity requires this quadratic to remain positive over the relevant Gaussian range. A nonmonotone map invalidates simple inverse probability transformation and can create multiple preimages.
+
+\subsection{Extreme mapping}
+If $z_*$ is a Gaussian extreme level, the physical extreme is
+
+\begin{equation}
+x_*=\mu_X+\sigma_X[a_1z_*+a_2(z_*^2-1)+a_3(z_*^3-3z_*)].
+\end{equation}
+
+The method combines marginal non-Gaussianity with Gaussian crossing-rate information. It is most credible when non-Gaussianity arises through a smooth monotonic distortion rather than a mixture or intermittent process.
+
+\subsection{L-Hermite alternative}
+An L-moment calibration replaces conventional skewness and kurtosis with $\tau_3$ and $\tau_4$. This may improve robustness in short records. However, empirical coefficient formulas must be identified as approximations and verified over the admissible L-moment-ratio region.
+
+
+\section{Weibull, GEV, and Peaks-Over-Threshold Estimation}
+
+\noindent\textit{Section overview.} This section introduces the principal parametric routes for response-tail inference. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers Weibull peak models, block maxima, GEV theory, POT sampling, GPD fitting, and declustering. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the different data objects targeted by each model. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops threshold and block-size tradeoffs. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the diagnostics and uncertainty measures required for defensible extrapolation. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Two- and three-parameter Weibull models}
+The three-parameter Weibull CDF is
+
+\begin{equation}
+F(x)=1-\exp\left[-\left(\frac{x-u}{\lambda}\right)^k\right],\qquad x>u.
+\end{equation}
+
+Its moments are
+
+\begin{equation}
+\E[(X-u)^r]=\lambda^r\Gamma\left(1+\frac{r}{k}\right).
+\end{equation}
+
+For $u=0$, the coefficient of variation satisfies
+
+\begin{equation}
+CV^2=\frac{\Gamma(1+2/k)}{\Gamma^2(1+1/k)}-1,
+\end{equation}
+
+which can be solved numerically for $k$.
+
+\subsection{Tail regression}
+Taking logarithms gives
+
+\begin{equation}
+\ln[-\ln(1-F(x))]=k\ln(x-u)-k\ln\lambda.
+\end{equation}
+
+Linear regression is simple but heteroscedastic and sensitive to plotting positions. Repeating the fit over several tail thresholds is a useful stability diagnostic, not a substitute for uncertainty quantification.
+
+\subsection{Block maxima and GEV}
+The generalized extreme-value CDF is
+
+\begin{equation}
+G(x)=\exp\left\{-\left[1+\xi\left(\frac{x-\mu}{\sigma}\right)\right]^{-1/\xi}\right\},
+\end{equation}
+
+with positive support factor. The return level associated with exceedance probability $p$ is
+
+\begin{equation}
+z_p=\mu+\frac{\sigma}{\xi}\{[-\ln(1-p)]^{-\xi}-1\},\qquad \xi\ne0.
+\end{equation}
+
+\subsection{Peaks over threshold and GPD}
+For exceedance $Y=X-u$, the GPD is
+
+\begin{equation}
+H(y)=1-\left(1+\xi\frac{y}{\sigma_u}\right)^{-1/\xi}.
+\end{equation}
+
+With exceedance rate $\lambda_u$, a return level over duration $T_R$ is
+
+\begin{equation}
+z_{T_R}=u+\frac{\sigma_u}{\xi}[(\lambda_uT_R)^\xi-1].
+\end{equation}
+
+Threshold selection balances bias and variance and should use mean-residual-life, parameter-stability, and return-level plots.
+
+\subsection{Uncertainty and model comparison}
+Confidence intervals may be obtained from profile likelihood, parametric bootstrap, or block bootstrap. Estimators are compared by bias, root-mean-square error, interval coverage, and stability across record lengths. No single estimator is uniformly best for all drag-to-inertia ratios and bandwidths.
+
+
+\section{Computational Architecture Without Source-Code Reproduction}
+
+\noindent\textit{Section overview.} This section introduces the reproducible organization of the numerical workflow. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers input definition, preprocessing, solvers, data exchange, post-processing, and provenance. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the separation of physics modules from numerical services. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the recording of seeds, tolerances, and software versions. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the evidence needed to reproduce results without publishing a full legacy listing. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Model chain and interfaces}
+The computational model is a composition
+
+\begin{equation}
+\mathcal R=\mathcal P_{\mathrm{ext}}\circ\mathcal S_{\mathrm{dyn}}\circ\mathcal A_{\mathrm{FE}}\circ\mathcal L_{\mathrm{env}}\circ\mathcal K_{\mathrm{wave}}\circ\mathcal G_{\mathrm{spec}}.
+\end{equation}
+
+Each interface has a numerical contract consisting of variable definitions, dimensions, units, coordinate systems, sign convention, interpolation method, and permissible range.
+
+\subsection{Complexity}
+Representative costs are
+
+\begin{equation}
+\mathcal C=\mathcal O(N_\omega N_t)+\mathcal O(N_\omega^2N_t)_{\mathrm{direct\,QTF}}+
+\mathcal O(N_e n_qN_t)+\mathcal O(N_g^3)+\mathcal O(N_mN_t).
+\end{equation}
+
+The cubic term usually represents dense factorization; sparse methods change the scaling. Direct second-order synthesis may dominate long Monte Carlo simulations.
+
+\subsection{Units and coordinate conventions}
+All published equations use SI units. Water density, air density, force conversion factors, and gravity are explicit inputs. A dimensional audit checks every term in
+
+\begin{equation}
+\mat M\ddot{\vect x}+\mat C\dot{\vect x}+\mat K\vect x=\vect f
+\end{equation}
+
+for units of force. Rotations are dimensionless, so mixed translational-rotational matrix norms require scaling before conditioning assessments.
+
+\subsection{Reproducibility}
+
+\subsection{Modernization principles}
+A contemporary implementation should use explicit typing, modules, interfaces, allocatable arrays, pivoted linear algebra, tested random generators, unit-aware data structures, automated regression tests, and platform-independent graphics and I/O. Modernization must preserve benchmark outputs before altering numerical methods.
+
+
+\section{Verification, Validation, and Acceptance Criteria}
+
+\noindent\textit{Section overview.} This section introduces the evidence hierarchy for numerical and physical credibility. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers unit tests, component tests, analytical benchmarks, convergence studies, and validation data. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the distinction between solving equations correctly and representing reality adequately. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the use of quantitative tolerances and residuals. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the acceptance record required before interpreting extremes. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Unit verification}
+
+\subsection{Module verification}
+Spectral synthesis is verified by variance closure and ensemble PSDs. Second-order methods are compared direct versus condensed. Hydrodynamic loading is checked under constant velocity, harmonic velocity, zero structural motion, and prescribed structural motion. Finite-element matrices are checked for symmetry, rigid-body modes, and energy equivalence.
+
+\subsection{Temporal convergence}
+For time steps $\Delta t,\Delta t/2,\Delta t/4$, an observed order is
+
+\begin{equation}
+p_{\mathrm{obs}}=\frac{\ln(\lVert x_{\Delta t}-x_{\Delta t/2}\lVert /\lVert x_{\Delta t/2}-x_{\Delta t/4}\lVert )}{\ln2}.
+\end{equation}
+
+RK4 should approach fourth order for smooth externally prescribed loading; Newmark average acceleration should approach second order. Discontinuous wetting and frozen nonlinear force may reduce the observed order.
+
+\subsection{Spatial and spectral convergence}
+Mesh, vertical integration points, frequency spacing, upper cutoff, record length, and modal count are refined independently. A response metric $R$ is considered converged when
+
+\begin{equation}
+\varepsilon_R=\frac{|R_h-R_{h/2}|}{\max(|R_{h/2}|,R_{\mathrm{ref}})}
+\end{equation}
+
+falls below a predeclared tolerance.
+
+\subsection{Validation hierarchy}
+Validation progresses from regular-wave cylinder tests to irregular fixed-cylinder loads, forced-oscillation relative-motion tests, structural modal tests, and coupled response data. Calibration and validation data should be separated. Agreement of one response statistic does not validate the full distribution.
+
+\subsection{Acceptance matrix}
+The minimum matrix includes dispersion residual, Parseval error, spectral-moment error, QTF symmetry, direct-fast discrepancy, load equilibrium, matrix symmetry, eigen-residual, modal mass closure, dynamic-equilibrium residual, temporal order, statistical confidence intervals, and reproducible seeds.
+
+
+\section{Uncertainty Quantification, Sensitivity, and Reliability}
+
+\noindent\textit{Section overview.} This section introduces the propagation of incomplete knowledge and natural variability. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers aleatory uncertainty, epistemic uncertainty, sensitivity analysis, parameter sampling, and reliability. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the separation of sampling error from model-form error. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the prioritization of influential assumptions. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the conversion of response distributions into decision-relevant probabilities. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Sources of uncertainty}
+Uncertain quantities include sea-state parameters, spectral shape, directionality, water depth, current, turbulence intensity, coherence, drag and inertia coefficients, structural stiffness, mass, damping, soil restraint, and statistical model selection. Numerical uncertainty is separate from physical uncertainty.
+
+\subsection{Local sensitivity}
+For response $R(\vect\theta)$,
+
+\begin{equation}
+S_i=\frac{\theta_i}{R}\frac{\partial R}{\partial\theta_i}
+\end{equation}
+
+is a normalized local sensitivity. Finite differences should use symmetric perturbations and a step-size study.
+
+\subsection{Variance-based indices}
+Sobol indices decompose variance,
+
+\begin{equation}
+S_i=\frac{\Var_{\theta_i}[\E(R\mid\theta_i)]}{\Var(R)},\qquad
+S_{T_i}=1-\frac{\Var_{\vect\theta_{\sim i}}[\E(R\mid\vect\theta_{\sim i})]}{\Var(R)}.
+\end{equation}
+
+They quantify main and total effects but require many model evaluations or a surrogate.
+
+\subsection{Reliability and environmental contours}
+For limit state $g(\vect X)=R_c-R(\vect X)$, failure probability is
+
+\begin{equation}
+P_f=\mathbb P[g(\vect X)\le0].
+\end{equation}
+
+FORM maps basic variables to standard normal space and finds the nearest failure point. Environmental contours approximate combinations of environmental variables associated with a target exceedance probability, but they are not generally identical to response contours for strongly nonlinear systems.
+
+\subsection{Decision-oriented reporting}
+Results should distinguish aleatory variability, epistemic uncertainty, numerical error, and statistical estimation error. A single return value without an uncertainty interval and model assumptions is insufficient for engineering decision-making.
+
+
+\section{Numerical Study Design and Results Reporting Framework}
+
+\noindent\textit{Section overview.} This section introduces the planning of simulations and the structure of reported evidence. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers paired seeds, refinement levels, record lengths, response metrics, and confidence intervals. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the avoidance of confounded numerical comparisons. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the distinction between exploratory and confirmatory analysis. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the tables and figures needed for an auditable international paper. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Reference-case definition}
+A publishable study should define at least three cases: an inertia-dominated cylinder, a mixed drag-inertia member, and a flexible structure with a natural frequency near a low-frequency loading band. Each case specifies $H_s$, $T_p$ or $T_z$, depth, current, diameter, coefficients, mesh, modal damping, duration, time step, and number of realizations.
+
+\subsection{Required plots}
+The results package should contain target and sample spectra; linear and second-order elevation histories; depth profiles of velocity and acceleration; force decomposition; modal shapes; FRFs; displacement and base-moment PSDs; convergence curves; histograms and Q--Q plots; peak autocorrelation; threshold-stability plots; and return-level comparisons.
+
+\subsection{Required tables}
+Tables should summarize input parameters, matrix dimensions, modal properties, variance closure, discretization errors, response moments, crossing rates, peak correlations, estimator parameters, return values, confidence intervals, and computational cost. Results must report units and the number of independent realizations.
+
+\subsection{Interpretation sequence}
+Interpretation begins with environmental fidelity, then load fidelity, structural dynamics, response non-Gaussianity, and extremes. This order prevents a plausible extreme-value fit from masking an incorrect spectrum, coefficient, or time step.
+
+\subsection{Restrictions on claims}
+Without numerical data, the manuscript provides methodology and testable hypotheses only. Statements such as ``variance agrees within one percent'' or ``method A is superior'' must be inserted only after the calculations have been executed and uncertainty quantified.
+
+
+\section{Tower-focused case study and interpretation}
+
+\noindent\textit{Section overview.} This section introduces the application of the integrated framework to the selected tubular tower. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers geometry, environmental parameters, modes, integration controls, response quantities, and reported trends. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the physical meaning of top displacement, base shear, and base moment. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the relation between spectral and structural time scales. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the evidence and limitations associated with the case-study conclusions. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+The principal application is the shallow-water offshore wind-tower model reported for the selected offshore-tower application. The model has 40 nodes and 39 one-metre elements, a 2.50 m diameter through the submerged segment and at the waterline, a taper to 1.40 m above water, 0.050 m wall thickness, and a 120 kN rotor assembly. The idealization isolates the interaction between second-order irregular waves, current, Harris turbulence, and global tubular dynamics.\cite{Nascimento2016}
+
+\begin{figure}[htbp]\centering\includegraphics[width=.72\linewidth]{tower_model_geometry.png}\caption{Finite-element geometry reconstructed from the dimensions reported in the selected application.}\label{fig:towermodel}\end{figure}
+
+The sea state uses a PM spectrum\cite{PM1964} with $H_s=5.5$ m and $T_p=13$ s in $h=20$ m, superposed with a collinear 0.8 m/s current. Wind is represented by a Harris spectrum with 10 m/s reference velocity.\cite{Davenport1977,DeavesHarris1978,HarrisSpectrum} One hundred spectral divisions are used for the wave and wind processes. These values define the environmental bandwidth that must be resolved by force evaluation and structural integration.\cite{Nascimento2016}
+
+\begin{figure}[htbp]\centering\includegraphics[width=.95\linewidth]{tower_analysis_chain.png}\caption{Environmental-to-response sequence for the tower simulations, reconstructed from the published numerical methodology.}\label{fig:towerchain}\end{figure}
+
+The reported natural angular frequencies are 11.8, 67.1, 174.8, and 229.5 rad/s, corresponding to periods of approximately 0.53, 0.09, 0.04, and 0.03 s. The first three are bending modes and the fourth is axial. The first-mode period is well below the 13 s wave peak period, so response at the spectral peak is not a classical resonant condition; nevertheless, nonlinear drag and bound-wave components redistribute force energy and can influence extremes and internal-force recovery.\cite{Nascimento2016}
+
+\begin{table}[htbp]\centering\caption{Modal properties reported for the tower model.}\begin{tabular}{crrl}\toprule Mode&$\omega_n$ (rad/s)&$T_n$ (s)&Type\\\midrule1&11.8&0.53&bending\\2&67.1&0.09&bending\\3&174.8&0.04&bending\\4&229.5&0.03&axial\\\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[htbp]\centering\includegraphics[width=.86\linewidth]{tower_modal_results.png}\caption{Modal frequencies and periods regenerated from the numerical values reported in the selected application.}\label{fig:towermodalresults}\end{figure}
+
+Figure~\ref{fig:towermodalresults} makes the separation between the first bending mode and the higher modes explicit. The first period, approximately $0.53$ s, is the dominant structural time scale for global displacement. The higher frequencies may contribute more strongly to acceleration and local force recovery than to tower-top displacement, which supports response-specific modal convergence rather than a single universal truncation rule.
+
+Newmark integration is performed with a maximum step of 0.05 s and output spacing no greater than 0.1 s. The time-step requirement should be interpreted against both the retained modes and the highest environmental frequency. If the purpose is accurate higher-mode acceleration, 0.05 s may require additional refinement; if the objective is quasi-static global displacement, convergence may be obtained earlier. Thus the selected step is an input to be verified, not evidence of accuracy by itself.
+
+The published investigation evaluates tower-top displacement, base shear, and base bending moment for linear and second-order waves, with and without irregular wind. Twenty independent three-hour simulations generate event maxima, while 600 s and 3600 s subsets test record-length effects. This experimental design separates physical model-form sensitivity from statistical uncertainty and shows why maxima from different load components cannot be added independently.\cite{Nascimento2016}
+
+Tower-top displacement is dominated by global flexibility and is the cleanest indicator of first-mode participation. Base shear is more directly related to integrated lateral force and therefore responds strongly to nonlinear drag and wet-length changes. Base bending moment weights force by elevation, making it particularly sensitive to the vertical distribution of wave and wind loads and to phase coincidence between atmospheric and hydrodynamic contributions.
+
+\subsection{Peer-review assessment of model adequacy}
+The structural model is valuable as a controlled benchmark, but it is not a complete fixed-offshore-wind-turbine design model. IEC 61400-3-1 requires assessment of offshore external conditions and essential design requirements for fixed offshore wind turbines, including design load cases and consistency with IEC 61400-1. The present idealization omits controller dynamics, rotor aeroelasticity, foundation flexibility, three-dimensional directionality, and several design situations required in a certification analysis. The results should therefore be described as a methodological tubular-tower application, not as certification-level turbine loads.\cite{IEC6140031,DNV2026}
+
+The reported time step also requires qualification. The first bending period is 0.53 s, giving approximately 10.6 integration steps per cycle for $\Delta t=0.05$ s, which can be adequate for global displacement after convergence verification. The second period is 0.09 s, giving fewer than two steps per cycle, while the third and fourth periods are shorter than the time step. Consequently, the stated discretization cannot resolve the higher modes accurately. Base shear and moment results may still be dominated by quasi-static environmental loading and the first mode, but any claim involving higher-mode acceleration or local force recovery requires a smaller time step and a response-specific convergence study.\cite{Bathe1996,Newmark1959,Hilber1977}
+
+The short-term extreme analysis is informative but statistically limited. Twenty block maxima provide a fragile basis for discriminating among Gumbel and general GEV tails, especially because the GEV shape parameter is difficult to estimate from small samples. The Gumbel fit should remain a benchmark convention rather than being interpreted as proof of a Type-I tail. Bootstrap intervals, probability plots with simultaneous bands, cross-validated predictive scores, and sensitivity to block definition would materially strengthen the inference.\cite{Coles2001,Embrechts1997}
+
+The environmental representation is also narrower than current offshore practice. Unidirectional collinear wind, wave, and current remove directional misalignment and spatial coherence effects. International offshore-wind design practice considers multiple external conditions and load cases, while contemporary environmental-contour research warns that a contour point need not correspond to the governing structural response when response surfaces are nonlinear or multiple environmental combinations contribute. A forward probabilistic response analysis is the stronger long-term extension.\cite{IEC6140031,Ross2019,Speers2024}
+
+Finally, second-order effects should be characterized by mechanism. Sum-frequency interactions can influence high-frequency force and local response, whereas difference-frequency interactions are particularly important for compliant low-frequency systems. Recent offshore-wind studies continue to report material changes in tower-base shear and moment when second-order wave forces are retained, although the magnitude is platform- and environment-dependent. The fixed, relatively stiff tower considered here should not be used to infer floating-platform behaviour.\cite{SharmaDean1981,Mu2026}
+
+The published conclusion is qualitative but consistent across the investigated response measures: omission of nonlinear free-surface effects in shallow water underestimates the evaluated parameters, with expected consequences for ultimate and fatigue design. This statement is case-specific and should not be converted into a universal amplification factor. A modern replication should publish seeds, time histories, confidence intervals, and convergence studies so that the effect can be separated from sampling variability.\cite{Nascimento2016}
+
+\section{Statistical results from the published numerical investigation}
+\noindent\textit{Section overview.} This section consolidates the statistical results reported for nonlinear sea elevation, pipeline force, tower-top displacement, base shear, and base bending moment. The purpose is to separate three effects that can otherwise be confounded: the change in physics produced by second-order wave modelling, the sampling uncertainty produced by finite records, and the model uncertainty produced by alternative tail estimators. The reported values are reorganized into a common engineering narrative rather than repeated in their original sequence.\cite{Nascimento2016}
+
+The section first examines convergence of the simulated surface elevation because all structural results inherit the quality of the environmental realization. Harmonic resolution and record duration are treated separately. The comparison then moves from the wave field to pipeline force, where structural dynamics is negligible and the nonlinear load transformation can be observed directly.
+
+The tower results are organized by response quantity. Tower-top displacement primarily reflects global flexibility, base shear reflects integrated lateral force, and base bending moment additionally weights the force by elevation. This ordering makes clear why one physical change need not produce the same percentage effect in all responses.
+
+For each response, the mode of a fitted Gumbel distribution is used as the reported most probable three-hour extreme. The corresponding standard deviation describes the fitted extreme distribution. It is not the standard error of the fitted mode, and it does not replace a confidence interval obtained by profile likelihood or bootstrap. Because only twenty event maxima were used for the tower reference fits, the numerical comparisons should be read as benchmark evidence rather than as design-calibrated long-return-period estimates.\cite{Coles2001,Nascimento2016}
+
+The section closes with environmental sensitivity and estimator comparison. Emphasis is placed on patterns that are stable across methods, including the larger dispersion associated with second-order loading, the weakness of 600 s records for three-hour extrapolation, and the response-specific performance of Weibull, POT, Hermite, and L-moment alternatives. These observations provide the evidence base for the international extensions and limitations discussed later.
+
+\subsection{Definition of the reported Gumbel benchmark}
+For a Gumbel distribution with location $\mu_G$ and scale $\beta_G>0$,
+\begin{equation}
+F_M(x)=\exp\left[-\exp\left(-\frac{x-\mu_G}{\beta_G}\right)\right].
+\end{equation}
+The mode is $\mu_G$, the mean is $\mu_G+\gamma_E\beta_G$, and the standard deviation is $\pi\beta_G/\sqrt{6}$, where $\gamma_E$ is the Euler--Mascheroni constant. The source labels the mode as the most probable extreme value. In this paper, that term always refers to the mode of the fitted maximum distribution, not to a return level and not to the maximum observed in one record.\cite{Coles2001,Nascimento2016}
+
+The first group of results concerns statistical convergence of the wave field. For a 10800 s record, the linear elevation standard deviation differed from its theoretical value by at most one percent across 20 to 1000 harmonics, whereas the second-order standard deviation was four to seven percent higher. For nonlinear records, the difference in standard deviation decreased with record length and stabilized near seven percent by 6400--10800 s. For the reported discretization, these results indicate that 150 components reproduced the selected low-order statistics comparably to the denser grid and demonstrate that short records can confound physical nonlinearity with sampling variability.\cite{Nascimento2016}
+
+The second group concerns the most probable three-hour extreme elevation. Fifty independent three-hour realizations produced a Gumbel reference value of 7.778 m. For 600 s records extrapolated to three hours, Weibull-3PSK, Weibull-3PKU, and Weibull-POT were within approximately $+2\%$, $+3\%$, and $-3\%$ of the reference, respectively, while the Hermite estimate was 18 percent high. With full 10800 s records, Weibull-L-moment and Weibull-POT-L-moment estimates were within one and two percent, whereas Weibull-Mom and Hermite remained 14 and 17 percent high.\cite{Nascimento2016}
+
+The pipeline comparison provides a direct loading consequence. The maximum lateral force increased from 11.3 kN/m under linear irregular waves to 26.2 kN/m under the second-order representation, while the corresponding minimum changed from approximately $-9.1$ to $-23.8$ kN/m. The positive maximum therefore increased by a factor of 2.32 for the selected shallow-water realization, showing that the linear irregular-wave realization produced a substantially smaller maximum for this configuration. Because the comparison uses one finite realization and a simplified pipe model, the ratio is evidence of model sensitivity rather than a universal safety factor.\cite{Nascimento2016}
+
+The remaining results focus on the tubular tower. Twenty independent 10800 s realizations were fitted with Gumbel distributions for four environmental cases: linear and second-order waves, each with and without wind. The fitted modes, referred to in the source as most probable extremes, and fitted standard deviations are summarized in Figure~\ref{fig:gumbel-summary}. The plotted error bars represent the reported standard deviation of the fitted extreme distribution, not uncertainty in the estimated mode. Confidence intervals for the mode would require the event maxima or an equivalent likelihood-based uncertainty calculation.\cite{Nascimento2016}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{stat_gumbel_tower_summary.png}
+\caption{Three-hour Gumbel response parameters obtained from twenty independent realizations. Values are reproduced from the published numerical investigation.}
+\label{fig:gumbel-summary}
+\end{figure}
+
+For tower-top displacement, the most probable extreme changed only modestly, from 0.0155 m for linear waves without wind to 0.0157 m for second-order waves without wind. The fitted standard deviation nevertheless increased from 0.0027 to 0.0034 m, approximately 26 percent. With wind, the corresponding most probable extremes were 0.0151 and 0.0164 m. The principal nonlinear effect for this response was therefore increased dispersion rather than a large shift in the modal extreme.\cite{Nascimento2016}
+
+Record length had a stronger effect on estimator stability than the small difference between the displacement reference values. Figure~\ref{fig:disp-duration} compares estimators for second-order waves without wind. Six-hundred-second records produced wide between-realization dispersion and systematic underestimation for several methods. At 3600 and 10800 s, Weibull-3PSK, Weibull-3PKU, Weibull-POT, and Weibull-POT-L-moment converged close to the 0.0157 m reference. The two-parameter Weibull moment method and Hermite-L-moment method remained low.\cite{Nascimento2016}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{stat_displacement_duration.png}
+\caption{Effect of record duration on predicted three-hour tower-top displacement for second-order waves without wind. Points show reported means across independent estimates and bars show the reported between-realization standard deviations.}
+\label{fig:disp-duration}
+\end{figure}
+
+Base shear exhibited a much stronger physical-model effect. Without wind, the most probable Gumbel extreme increased from 580.8 kN for linear waves to 713.4 kN for second-order waves, an increase of approximately 22.8 percent. With wind, the values were 551.7 and 748.1 kN, corresponding to an increase of approximately 35.6 percent. The fitted standard deviation also increased substantially in the second-order cases, from 101.8 to 156.0 kN without wind and from 66.3 to 154.0 kN with wind.\cite{Nascimento2016}
+
+Figure~\ref{fig:shear-estimators} compares the 3600 s no-wind shear estimates. The Weibull-3PSK, Weibull-3PKU, Weibull-POT, and Weibull-POT-L-moment models were generally closest to the reference values. Hermite and Hermite-L-moment were conservative for shear, particularly for the second-order case. The larger error bars for second-order loading confirm that nonlinear surface elevation and nonlinear drag increased both the response level and estimator variability.\cite{Nascimento2016}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.92\linewidth]{stat_base_shear_estimators.png}
+\caption{Base-shear extreme estimates from 3600 s records without wind. Dashed lines indicate the three-hour Gumbel reference values for the corresponding wave models.}
+\label{fig:shear-estimators}
+\end{figure}
+
+Base bending moment showed a smaller shift in the reference mode but a much larger change in dispersion. Without wind, the most probable extreme increased from 4678 to 4962 kN m, approximately 6.1 percent, while the fitted standard deviation increased from 637 to 1281 kN m. With wind, the most probable extreme increased from 4590 to 5154 kN m, approximately 12.3 percent. The reported analysis associated wind with an increase of the order of five percent in base moment because the elevation of the aerodynamic resultant affects moment more than shear.\cite{Nascimento2016}
+
+The 3600 s estimator comparison in Figure~\ref{fig:moment-estimators} shows that Weibull-3PKU, Weibull-POT, and Weibull-POT-L-moment were closest to the reported references. Weibull-L-moment and Hermite-L-moment substantially overestimated the nonlinear moment and exhibited large spread. This result is important because an estimator that performs well for one response quantity need not perform equally well for another; distribution selection should therefore be response-specific and supported by predictive diagnostics.\cite{Nascimento2016}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.92\linewidth]{stat_base_moment_estimators.png}
+\caption{Base-moment extreme estimates from 3600 s records without wind. Dashed lines indicate the three-hour Gumbel reference values.}
+\label{fig:moment-estimators}
+\end{figure}
+
+A final sensitivity analysis increased $H_s$ from 5.5 to 7.5 m, changed $T_p$ from 13 to 14 s, and considered a 25 m/s wind while retaining the current. Figure~\ref{fig:environment-sensitivity} uses the Weibull-POT estimator to display the reported response. Base shear increased from 556.9/734.0 kN in the baseline linear/second-order cases to 985.8/1523.7 kN in the severe case with wind. Base moment increased from 4547/5262 kN m to 7718/9332 kN m. The severe environment therefore amplified both the absolute demand and the separation between linear and second-order predictions.\cite{Nascimento2016}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.92\linewidth]{stat_environmental_sensitivity.png}
+\caption{Environmental sensitivity of base shear and base moment using the reported Weibull-POT estimates from 3600 s records.}
+\label{fig:environment-sensitivity}
+\end{figure}
+
+Taken together, the results support four engineering conclusions. First, 600 s records were inadequate for stable three-hour extreme prediction in this application. Second, second-order wave modelling affected base shear more strongly than top displacement and increased variability for all principal responses. Third, no single estimator dominated for every response, although three-parameter Weibull and POT-based variants were consistently competitive. Fourth, severe sea-state parameters increased the practical significance of nonlinear wave modelling, making model-form uncertainty comparable with or larger than differences among statistical estimators.\cite{Nascimento2016}
+
+\section{International extensions beyond the reference methodology}
+
+\noindent\textit{Section overview.} This section introduces the modernization of the original modelling workflow. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers hierarchical extremes, Bayesian POT, multivariate dependence, nonstationarity, surrogates, and importance sampling. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the incorporation of model uncertainty into prediction. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the relation between short-term simulations and long-term reliability. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the international methodological options available for future applications. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+The published numerical investigation is used here as an engineering benchmark rather than as the boundary of the methodology.\cite{Nascimento2016} Its combination of second-order potential theory, time-domain structural analysis, and non-Gaussian extreme estimation remains technically valuable, but an international application should place the short-term simulations inside a longer-term metocean and reliability framework. Recent work on fully probabilistic offshore response emphasizes forward simulation of the joint environment and structural response rather than assuming that one environmental contour point is necessarily governing.\cite{Speers2024,DNV2026}\cite{Speers2024}
+
+A first improvement is to replace isolated distribution selection by an ensemble workflow. Weibull, Hermite, GEV, and GPD models can be retained as candidates, but predictive performance should be compared by blocked cross-validation or leave-one-storm-out validation. Model uncertainty can then be propagated through Bayesian model averaging or stacking rather than suppressed by selecting a single best fit. This is especially useful when only twenty three-hour maxima are available, because the shape parameter of a tail model is weakly identified.
+
+A second improvement is a hierarchical POT model. Threshold exceedances from multiple realizations can be pooled while allowing sea-state-specific random effects. A Poisson occurrence process describes the number of independent exceedance clusters, and a GPD describes excess magnitude. Bayesian POT methods are attractive when sampling variability is large because posterior intervals carry threshold, rate, and tail-parameter uncertainty into the response quantile.\cite{Chiodo2023,Coles2001}\cite{Chiodo2023}
+
+A third improvement is to model dependence among top displacement, base shear, and base moment. These responses are generated by the same environmental realization and should not be assigned independent design maxima. A multivariate conditional-extremes or copula model can estimate the probability that one quantity is extreme when another is large. Such a model is more informative than three unrelated univariate fits when the design limit state combines displacement and stress demand.
+
+A fourth improvement is a nonstationary formulation when wind speed, wave height, period, or current changes across a storm. The original stationary three-hour representation is appropriate for a short-term benchmark, but long-term reliability should condition response parameters on the evolving environment. A storm-based hierarchical model can combine within-storm simulation, annual occurrence rates, and epistemic uncertainty in hydrodynamic and damping coefficients.
+
+Finally, surrogate models and importance sampling can reduce the number of expensive nonlinear simulations. Gaussian-process emulators, polynomial chaos, or neural surrogates should only be introduced after physics-based verification and should be trained on paired linear and second-order simulations. Importance sampling should target combinations that contribute most to failure probability, while preserving an auditable link to the governing time-domain model. The gain is computational efficiency without replacing mechanics by an opaque extrapolation.\cite{Speers2024}
+
+\section{Discussion and Limitations}
+
+\noindent\textit{Section overview.} This section introduces the interpretation of the integrated methodology. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers physical validity, numerical limitations, statistical identifiability, and transferability. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the situations in which second-order potential theory remains appropriate. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the risks of extrapolating from one environmental configuration. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the research questions that remain unresolved. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+
+\subsection{Methodological synthesis}
+The analysis chain combines stochastic environmental representation, finite-depth kinematics, weak second-order interactions, nonlinear Morison loading, linear structural dynamics, and non-Gaussian statistics. The principal engineering insight is that errors propagate and interact. A small high-frequency spectral error may have little effect on elevation variance but a large effect on acceleration, inertia force, response at structural resonance, and extreme estimates.
+
+\subsection{Model-form limitations}
+Potential-flow wave kinematics omit viscosity and breaking. Morison loading assumes a slender member and relies on empirical coefficients. Euler--Bernoulli elements omit shear deformation. Linear structural dynamics neglects geometric and material nonlinearity. Stationary time series do not represent storm evolution. Extreme estimators extrapolate beyond observed data and are sensitive to dependence and record length.
+
+\subsection{Numerical limitations}
+Frequency jitter invalidates strict FFT terminology, direct quadratic interaction can be expensive, incremental dispersion searches may be inaccurate, wetting introduces nonsmoothness, unpivoted elimination is fragile, and automatic time-step halving based only on displacement magnitude is not a substitute for residual control.
+
+\subsection{Recommended research extensions}
+Extensions include directional second-order waves, wave-current interaction in dispersion, diffraction-radiation loading for non-slender members, vortex-induced vibration, soil nonlinearity, nonstationary storm simulation, Bayesian coefficient calibration, surrogate-assisted reliability, and open benchmark datasets.
+
+\section{Conclusions and Recommendations}
+
+\noindent\textit{Section overview.} This section introduces the synthesis of findings and actionable recommendations. It explains why the subject is required at this point in the analysis and identifies the information inherited from the preceding section. The discussion is arranged so that each definition, equation, and numerical choice has a clear downstream purpose rather than appearing as an isolated formula. The section therefore establishes the conceptual map that the detailed subsections subsequently develop.
+
+The technical content covers environmental modelling, nonlinear kinematics, loading, structural filtering, extremes, and verification. These topics are presented in the order in which they enter the engineering workflow. For each topic, the relevant variables, dimensions, assumptions, and limiting conditions are stated before the corresponding mathematical expression. This ordering supports both physical interpretation and implementation review, because the expected input and output of each relation are explicit.
+
+Particular attention is given to the principal conclusions supported by the analysis chain. These interfaces are often more consequential than the individual equations because an inconsistent convention can pass unnoticed from one module to the next. The section consequently distinguishes physical assumptions from numerical approximations and statistical assumptions, and it identifies which quantities must remain consistent across frequency-domain, time-domain, and probabilistic representations.
+
+The section also develops the conditions attached to each recommendation. Background material is included where it is needed to interpret the equations, including dimensional arguments, limiting cases, and links to established international references. The aim is not to repeat a textbook treatment, but to provide enough mathematical and physical context for a specialist reader to assess the formulation without relying on undocumented conventions.
+
+Finally, the section prepares the sequence of improvements proposed for future engineering applications. The closing discussion summarizes the outputs passed forward, the verification checks that should accompany those outputs, and the limitations that remain active in later calculations. In this way, the section functions as one stage of a continuous environmental-to-response argument and preserves the reading cadence expected of an international engineering paper.
+
+The conclusions reconnect the full causal chain rather than treating the chapters as independent modules. Environmental assumptions, nonlinear kinematics, load construction, structural filtering, and extreme inference must all be credible for the final design quantity to be credible.
+
+The principal recommendation is therefore evidence-based escalation: begin with verified linear benchmarks, add second-order physics where depth and steepness require it, and increase statistical sophistication only when the available sample supports the additional parameters.
+
+The paper has established a sequential and equation-based framework for environmental simulation, loading, dynamic response, and extreme-value analysis of slender offshore structures. The formulation distinguishes direct spectral recurrence from a true IFFT, linear from second-order kinematics, fixed-member from moving-member Morison loading, physical-coordinate from modal integration, and conventional moments from L-moments and tail estimators.
+
+A credible application requires four forms of closure: physical closure through consistent units and force definitions; numerical closure through convergence and equilibrium; statistical closure through ensemble uncertainty; and documentary closure through reproducible inputs and assumptions. No source-code listing is required for this purpose, but every computational branch must map to a stated equation and test.
+
+The recommended workflow is to verify each module on analytical cases, validate loads and modal properties independently, perform temporal and spatial refinement, quantify coefficient and environmental uncertainty, and only then compare extreme estimators. This sequence prevents statistical sophistication from compensating for errors in the underlying mechanics.
+
+\section*{References}
+The references below combine the case-study source with international literature on wave mechanics, offshore loading, structural dynamics, stochastic simulation, and extreme-value inference.
+\begin{thebibliography}{99}
+\bibitem{API2000WSD} API (2000). \textit{API RP 2A-WSD}, 21st ed.
+\bibitem{AgarwalManuel2009} Agarwal, P., and Manuel, L. (2009). Nonlinear waves for long-term loads. \textit{J. Offshore Mech. Arct. Eng.} 131(3), 031601.
+\bibitem{AgarwalManuel2010} Agarwal, P., and Manuel, L. (2010). Irregular nonlinear waves in coupled simulation. AIAA 2010-996.
+\bibitem{AlvesBannerYoung2003} Alves, J.~H.~G.~M., Banner, M.~L., and Young, I.~R. (2003). Revisiting PM asymptotics. \textit{J. Phys. Oceanogr.} 33, 1301--1323.
+\bibitem{Bathe1996} Bathe, K.-J. (1996). \textit{Finite Element Procedures}. Prentice Hall.
+\bibitem{CartwrightLonguet1956} Cartwright, D.~E., and Longuet-Higgins, M.~S. (1956). Distribution of maxima of a random function. NIO Report.
+\bibitem{Chakrabarti1987} Chakrabarti, S.~K. (1987). \textit{Hydrodynamics of Offshore Structures}. Springer/WIT.
+\bibitem{CloughPenzien1993} Clough, R.~W., and Penzien, J. (1993). \textit{Dynamics of Structures}. McGraw--Hill.
+\bibitem{Davenport1977} Davenport, A.~G. (1977). The dependence of wind loads on meteorological parameters. \textit{Proc. Int. Res. Seminar}.
+\bibitem{DeanDalrymple1991} Dean, R.~G., and Dalrymple, R.~A. (1991). \textit{Water Wave Mechanics for Engineers and Scientists}. World Scientific.
+\bibitem{DeavesHarris1978} Deaves, D., and Harris, R. (1978). A mathematical model of the structure of strong winds. \textit{Report}, Building Research Establishment.
+\bibitem{DNV2014} DNV GL (2014). \textit{DNV-RP-C205: Environmental Conditions and Environmental Loads}.
+\bibitem{DNV2025} DNV (2025). \textit{DNV-RP-C205}, April 2025 edition.
+\bibitem{Elfouhaily1997} Elfouhaily, T., Chapron, B., Katsaros, K., and Vandemark, D. (1997). A unified directional spectrum for wind-driven waves. \textit{J. Geophys. Res.} 102(C7), 15781--15796.
+\bibitem{Embrechts1997} Embrechts, P., Klüppelberg, C., and Mikosch, T. (1997). \textit{Modelling Extremal Events}. Springer.
+\bibitem{Faltinsen1990} Faltinsen, O.~M. (1990). \textit{Sea Loads on Ships and Offshore Structures}. Cambridge Univ. Press.
+\bibitem{Goda2010} Goda, Y. (2010). \textit{Random Seas and Design of Maritime Structures}. World Scientific.
+\bibitem{HarrisSpectrum} Harris, R.~I. (1978). On the spectrum of gustiness in high winds.
+\bibitem{JONSWAP1973} Hasselmann, K., et al. (1973). Measurements during JONSWAP. \textit{Erg. zur Dtsch. Hydrogr. Z.}, A(8).
+\bibitem{HaverWinterstein2009} Haver, S., and Winterstein, S.~R. (2009). Environmental contour lines: estimating long-term extremes. \textit{Trans. SNAME} 116, 116--127.
+\bibitem{ContourMethod2013} Haver, S., Bruserud, K., and Baarholm, G.~S. (2013). Environmental contour method: approximate design extremes. Wave Workshop paper.
+\bibitem{Hilber1977} Hilber, H.~M., Hughes, T.~J.~R., and Taylor, R.~L. (1977). Improved numerical dissipation for time integration. \textit{Earthquake Eng. Struct. Dyn.} 5(3), 283--292.
+\bibitem{Holthuijsen2010} Holthuijsen, L.~H. (2010). \textit{Waves in Oceanic and Coastal Waters}. Cambridge Univ. Press.
+\bibitem{Hosking1990} Hosking, J.~R.~M. (1990). L-moments: analysis and estimation of distributions. \textit{JRSS-B} 52(1), 105--124.
+\bibitem{Kaimal1972} Kaimal, J.~C., et al. (1972). Spectral characteristics of surface-layer turbulence. \textit{QJRMS} 98(417), 563--589.
+\bibitem{LonguetHiggins1952} Longuet-Higgins, M.~S. (1952,1953). Statistical distribution of sea wave heights. \textit{J. Mar. Res.} 11(3), 245--266.
+\bibitem{LonguetHiggins1957} Longuet-Higgins, M.~S. (1957). The statistical analysis of a random, moving surface. \textit{Phil. Trans. R. Soc. A} 249, 321--387.
+\bibitem{Morison1950} Morison, J.~R., Johnson, J.~W., and Schaaf, S.~A. (1950). The force exerted by surface waves on piles. \textit{J. Petrol. Technol.} 2(5), 149--154.
+\bibitem{Newmark1959} Newmark, N.~M. (1959). A method of computation for structural dynamics. \textit{ASCE J. Eng. Mech. Div.} 85(EM3), 67--94.
+
+\bibitem{NascimentoMS2009}
+Nascimento, L. S. A. (2009).
+\textit{Análise de Valores Extremos de Parâmetros de Resposta Dinâmica de Plataformas Auto-Elevatórias}.
+M.Sc. Dissertation, COPPE/UFRJ.
+
+\bibitem{NascimentoMSOT2011}
+Nascimento, L. S. A., Sagrilo, L. V. S., and Ellwanger, G. B. (2011).
+On the extreme value analysis of jack-up dynamic response parameters.
+\textit{Marine Systems \& Ocean Technology}, 6(2), 75--86.
+
+\bibitem{NascimentoOMAE2012}
+Nascimento, L. S. A., Sagrilo, L. V. S., and Ellwanger, G. B. (2012).
+Conventional and Linear Statistical Moments Applied in Extreme Value Analysis of Non-Gaussian Response of Jack-Ups.
+\textit{Proc. OMAE2012}, Paper OMAE2012-83583.
+
+\bibitem{NascimentoDSc2016}
+Nascimento, L. S. A. (2016).
+\textit{Análise Estatística de Respostas Dinâmicas de Estruturas Tubulares sob Carregamento de Onda Irregular Não Linear}.
+D.Sc. Thesis, COPPE/UFRJ.
+
+\bibitem{NascimentoOMAE2017}
+Nascimento, L. S. A., Sagrilo, L. V. S., and Ellwanger, G. B. (2017).
+Extreme Value Analyses of Dynamic Response Parameters of a Wind Tower Structure Under Short-Term Nonlinear Irregular Seastate.
+\textit{Proc. OMAE2017}, Paper 57786.
+\bibitem{Ochi1998} Ochi, M.~K. (1998). \textit{Ocean Waves: The Stochastic Approach}. Cambridge Univ. Press.
+\bibitem{Pickands1975} Pickands, J. (1975). Statistical inference using extreme order statistics. \textit{Ann. Stat.} 3(1), 119--131.
+\bibitem{PM1964} Pierson, W.~J., and Moskowitz, L. (1964). A proposed spectral form for fully developed wind seas. \textit{J. Geophys. Res.} 69(24), 5181--5190.
+\bibitem{Rice1944} Rice, S.~O. (1944). Mathematical analysis of random noise. \textit{Bell Syst. Tech. J.} 23, 282--332.
+\bibitem{ShinozukaDeodatis1991} Shinozuka, M., and Deodatis, G. (1991). Simulation by spectral representation. \textit{Appl. Mech. Rev.} 44(4), 191--204.
+\bibitem{SumerFredsoe1997} Sumer, B.~M., and Fredsøe, J. (1997). \textit{Hydrodynamics Around Cylindrical Structures}. World Scientific.
+\bibitem{Winterstein1988} Winterstein, S.~R. (1988). Nonlinear vibration models for extremes and fatigue. \textit{J. Eng. Mech.} 114(10), 1772--1790.
+\bibitem{Winterstein2013} Winterstein, S.~R., and MacKenzie, C.~A. (2013). Extremes of nonlinear vibration. \textit{J. Offshore Mech. Arct. Eng.} 135(2), 021602.
+\bibitem{WintersteinWebsite} Winterstein, S.~R. Selected publications (environmental contours). Web resource.
+\bibitem{Nascimento2016} Nascimento, L.S., 2016. Análise Estatística de Respostas Dinâmicas de Estruturas Tubulares sob Carregamento de Onda Irregular Não Linear. Doctoral thesis, COPPE/UFRJ, Rio de Janeiro.
+\bibitem{Speers2024} Speers, M., Randell, D., Tawn, J., Jonathan, P., 2024. Estimating metocean environments associated with extreme structural response and implications for environmental contour methods. arXiv:2404.16775.
+\bibitem{Chiodo2023} Chiodo, E., De Angelis, F., Diban, B., Mazzanti, G., 2023. Bayes inference of structural safety under extreme wind loads based upon a peak-over-threshold process of exceedances. Mathematical and Computational Applications 28(6), 111.
+\bibitem{SharmaDean1981} Sharma, J.N., Dean, R.G., 1981. Second-order directional seas and associated wave forces. Society of Petroleum Engineers Journal 21(1), 129--140. https://doi.org/10.2118/8584-PA.
+\bibitem{Coles2001} Coles, S., 2001. An Introduction to Statistical Modeling of Extreme Values. Springer, London. https://doi.org/10.1007/978-1-4471-3675-0.
+\bibitem{HoskingWallis1997} Hosking, J.R.M., Wallis, J.R., 1997. Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, Cambridge.
+\bibitem{DNV2026} DNV, 2026. DNV-RP-C205: Environmental Conditions and Environmental Loads, 2025 edition, Amendment March 2026. DNV, Høvik.
+\bibitem{IEC6140031} IEC, 2019. IEC 61400-3-1:2019, Wind energy generation systems - Part 3-1: Design requirements for fixed offshore wind turbines. International Electrotechnical Commission, Geneva.
+\bibitem{Ross2019} Ross, E., Astrup, O.C., Bitner-Gregersen, E., Bunn, N., Feld, G., Gouldby, B., Huseby, A., Liu, Y., Randell, D., Vanem, E., Jonathan, P., 2020. On environmental contours for marine and coastal design. Ocean Engineering 195, 106194.
+\bibitem{Mu2026} Mu, J., Shi, W., Cao, L., Shang, J., Han, X., Yang, Y., Liu, L., Cheng, G., 2026. Effects of second-order wave forces on the extreme response estimation of a TLP offshore wind turbine under multi-directional wind-wave loads. Journal of Marine Science and Engineering 14, 921.
+\end{thebibliography}
+\end{document}
