@@ -1,0 +1,164 @@
+# GERASINAL batch — 100 casos (50 lineares + 50 não-lineares), T=10800 s.
+#
+# Como disparar:
+#   - Push na branch `gerasinal-batch` (qualquer mudança em gerasinal_batch/**
+#     ou neste workflow) roda os casos do filtro em
+#     gerasinal_batch/case_filter.txt ("all", "linear", "nonlinear" ou um case_id).
+#   - Ou via Actions > Run workflow (workflow_dispatch) com o filtro desejado.
+#
+# GOTCHAS (validados na medição do caso L001 completo, 2026-10-29):
+#   1. O programa termina com "Fortran runtime error: End of record" DEPOIS de
+#      escrever toda a saída válida. O step de execução TOLERA o exit code; o
+#      sucesso é validado pelos arquivos (DESLOCAMENTO.SAI chegou a TIME=10800
+#      e zero NaN em todos os .SAI). O step de validação falha o job se houver
+#      problema real.
+#   2. Cada caso gera ~800 MB de .SAI bruto. Os picos são extraídos DENTRO do
+#      job (peaks_<case>.json) e o artifact contém SÓ JSON + logs + inputs.
+#   3. Wall time medido: ~48 min/caso (<< limite de 6 h/job). max-parallel=15
+#      -> ~5,5 h de parede para os 100 casos. Repositório público: sem custo.
+
+name: GERASINAL batch - 100 cases
+
+on:
+  push:
+    branches: [gerasinal-batch]
+    paths:
+      - 'gerasinal_batch/**'
+      - '.github/workflows/gerasinal-matrix.yml'
+  workflow_dispatch:
+    inputs:
+      case_filter:
+        description: "Filtro de casos: 'all', 'linear', 'nonlinear' ou um case_id (ex. NL001)"
+        default: "all"
+
+permissions:
+  contents: write   # para devolver peaks_*.json + run_summary.txt ao repo
+
+jobs:
+  build-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      filter: ${{ steps.set-matrix.outputs.filter }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build case matrix JSON
+        id: set-matrix
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FILTER="${{ inputs.case_filter }}"
+          else
+            FILTER=$(tr -d ' \t\r\n' < gerasinal_batch/case_filter.txt)
+          fi
+          echo "filter=$FILTER"
+          echo "filter=$FILTER" >> "$GITHUB_OUTPUT"
+          python3 gerasinal_batch/tools/gen_cases.py \
+            --filter "$FILTER" --list-json > /tmp/matrix.json
+          cat /tmp/matrix.json
+          echo "matrix=$(cat /tmp/matrix.json)" >> "$GITHUB_OUTPUT"
+
+  run-case:
+    needs: build-matrix
+    if: ${{ needs.build-matrix.outputs.matrix != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        case_id: ${{ fromJson(needs.build-matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gfortran
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran || true
+          gfortran --version | head -1
+
+      - name: Generate inputs for ${{ matrix.case_id }}
+        run: |
+          cd gerasinal_batch
+          python3 tools/gen_case_inputs.py \
+            --case "${{ matrix.case_id }}" \
+            --outdir case_run \
+            --template-dir .. \
+            --T 10800
+          ls -la case_run/
+
+      - name: Compile GERASINAL
+        run: |
+          cd gerasinal_batch
+          gfortran -std=legacy -ffixed-line-length-none \
+            -fallow-argument-mismatch -fno-range-check -O2 \
+            gerasinal_fixed.f -o gerasinal
+          ls -la gerasinal
+
+      # O programa termina com erro de runtime do Fortran APÓS escrever toda a
+      # saída válida (pós-processamento). O exit code é tolerado aqui; a
+      # validação real acontece no step "Validate + extract peaks".
+      - name: Run case ${{ matrix.case_id }}
+        working-directory: gerasinal_batch/case_run
+        run: |
+          START_TS=$(date +%s)
+          set +e
+          ../gerasinal > stdout.log 2> stderr.log
+          FEXIT=$?
+          set -e
+          END_TS=$(date +%s)
+          {
+            echo "case_id=${{ matrix.case_id }}"
+            echo "fortran_exit=$FEXIT"
+            echo "wall_seconds=$((END_TS-START_TS))"
+            echo "started_utc=$(date -u -d @$START_TS +%FT%TZ)"
+            echo "ended_utc=$(date -u -d @$END_TS +%FT%TZ)"
+          } > run_summary.txt
+          cat run_summary.txt
+          tail -5 stderr.log || true
+          ls -la *.SAI 2>/dev/null || echo "no .SAI files"
+
+      - name: Validate + extract peaks
+        working-directory: gerasinal_batch/case_run
+        run: |
+          python3 ../tools/extract_all.py \
+            --dir . \
+            --case "${{ matrix.case_id }}" \
+            --out "peaks_${{ matrix.case_id }}.json" \
+            --T 10800
+
+      - name: Clean raw outputs (keep only peaks JSON + logs + inputs)
+        working-directory: gerasinal_batch/case_run
+        run: |
+          rm -f *.SAI fort.3 *.TMP
+          ls -la
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.case_id }}
+          if-no-files-found: warn
+          path: |
+            gerasinal_batch/case_run/peaks_${{ matrix.case_id }}.json
+            gerasinal_batch/case_run/run_summary.txt
+            gerasinal_batch/case_run/stdout.log
+            gerasinal_batch/case_run/stderr.log
+            gerasinal_batch/case_run/*.DAT
+            gerasinal_batch/case_run/RUNFILE.SIN
+
+      # Devolve o JSON de picos ao repo em corridas filtradas (ex. NL001),
+      # para inspeção sem baixar artifacts. No lote cheio os artifacts bastam.
+      - name: Commit results back to branch
+        if: always() && needs.build-matrix.outputs.filter != 'all'
+        working-directory: gerasinal_batch/case_run
+        run: |
+          git config user.name "gerasinal-batch"
+          git config user.email "gerasinal-batch@local"
+          mkdir -p ../results
+          cp "peaks_${{ matrix.case_id }}.json" ../results/ 2>/dev/null || true
+          cp run_summary.txt "../results/run_summary_${{ matrix.case_id }}.txt" 2>/dev/null || true
+          cd ..
+          git add results/ 2>/dev/null || true
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "results ${{ matrix.case_id }} [skip ci]" || exit 0
+          git push origin HEAD:gerasinal-batch || echo "push skipped"
