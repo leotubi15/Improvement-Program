@@ -1,0 +1,5 @@
+case_id=NL001
+fortran_exit=2
+wall_seconds=3127
+started_utc=2026-10-29T16:02:34Z
+ended_utc=2026-10-29T16:54:41Z
