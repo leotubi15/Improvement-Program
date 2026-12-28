@@ -9,3 +9,11 @@
 
 Regra: um estudo por disparo manual. Resultado real vai para brief de
 interpretacao no executor de IAs gratis, sem inventar numeros.
+
+## Lote 2 - modelos externos fora do GERASINAL (28/12/2026)
+| Estudo | Modelo de referencia | Criterio | Runner |
+|---|---|---|---|
+| moordyn_catenaria | MoorDyn estatico | erro altura <0,1% com 40 segmentos | <1 min |
+| raft_flutuante_2gdl | RAFT/OpenFAST linear | periodos naturais + RAO surge/pitch | <1 min |
+| jonswap_extremos | JONSWAP + Gumbel | Hs/Tz recuperados, retorno 1..10000 anos | <1 min |
+| snap_load_amarracao | snap Pesquisa 19 | amplificacao vs folga monotona | <1 min |
