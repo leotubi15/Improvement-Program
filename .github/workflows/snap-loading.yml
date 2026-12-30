@@ -1,0 +1,97 @@
+name: Fortran snap-loading sweep
+
+on:
+  push:
+    paths:
+      - "snap_loading.f90"
+      - ".github/workflows/snap-loading.yml"
+      - "snap-loading/**"
+  pull_request:
+    paths:
+      - "snap_loading.f90"
+      - ".github/workflows/snap-loading.yml"
+      - "snap-loading/**"
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: "Smoke checks only, or the complete 64-case sweep"
+        type: choice
+        options:
+          - smoke
+          - full
+        default: smoke
+        required: true
+      block:
+        description: "Zero-based block number (full: 0-3 at block size 16)"
+        type: string
+        default: "0"
+        required: true
+      block_size:
+        description: "Cases in this block (each job runs on the free standard runner)"
+        type: choice
+        options:
+          - "8"
+          - "16"
+          - "32"
+        default: "16"
+        required: true
+      resume_run_id:
+        description: "Previous successful/partial run ID whose checkpoint artifact should be restored"
+        type: string
+        default: ""
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  snap-loading:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Install GNU Fortran
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gfortran
+
+      - name: Restore prior block checkpoints
+        if: ${{ inputs.resume_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: snap-checkpoints
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: results
+
+      - name: Prepare output directory
+        env:
+          LANE: ${{ inputs.lane || (github.event_name == 'push' && contains(github.event.head_commit.message, '[snap-full]') && 'full') || 'smoke' }}
+        run: mkdir -p "results/$LANE"
+
+      - name: Compile Fortran 2018 program
+        run: gfortran -std=f2018 -O2 -Wall -Wextra -fcheck=all snap_loading.f90 -o snap_loading
+
+      - name: Run requested block
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane || (github.event_name == 'push' && contains(github.event.head_commit.message, '[snap-full]') && 'full') || 'smoke' }}
+          BLOCK: ${{ inputs.block || '0' }}
+          BLOCK_SIZE: ${{ inputs.block_size || '16' }}
+        run: |
+          set -euo pipefail
+          [[ "$BLOCK" =~ ^[0-9]+$ ]] || { echo "Invalid block number" >&2; exit 2; }
+          log_file="results/$LANE/block-$(printf '%03d' "$BLOCK").log"
+          ./snap_loading "$LANE" "$BLOCK" "$BLOCK_SIZE" results 2>&1 | tee "$log_file"
+
+      - name: Upload resumable CSV/JSON checkpoints
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snap-checkpoints
+          if-no-files-found: warn
+          retention-days: 30
+          path: results/
