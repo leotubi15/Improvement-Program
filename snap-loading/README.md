@@ -26,6 +26,9 @@ mkdir -p results/smoke
 ./snap_loading smoke 0 16 results
 ```
 
+The local full-lane validation snapshot in `validation-local/` is kept
+separate from cloud-run artifacts and is not evidence of a GitHub-hosted run.
+
 In GitHub Actions, use **Fortran snap-loading sweep → Run workflow → smoke**.
 The short lane runs automatically on relevant pushes and pull requests.
 

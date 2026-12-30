@@ -1,0 +1,11 @@
+{
+  "lane": "full",
+  "block": 0,
+  "block_size": 16,
+  "sweep_cases": 64,
+  "expected_in_block": 16,
+  "completed_in_block": 16,
+  "last_case": "F-016",
+  "status": "complete",
+  "execution": "local validation, not GitHub Actions runner"
+}
