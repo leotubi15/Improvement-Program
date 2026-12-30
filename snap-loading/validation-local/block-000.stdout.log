@@ -1,0 +1,17 @@
+CASE F-001 max_force_N=  5.5315E+01 snap_amp=  1.3780E+00 energy_J=  8.4440E-01 dt_rel=  9.1115E-06
+CASE F-002 max_force_N=  4.7255E+01 snap_amp=  1.3194E+00 energy_J=  2.0438E+00 dt_rel=  4.9139E-06
+CASE F-003 max_force_N=  3.9774E+01 snap_amp=  1.2585E+00 energy_J=  3.8125E+00 dt_rel=  4.6515E-06
+CASE F-004 max_force_N=  2.4026E+01 snap_amp=  1.0976E+00 energy_J=  4.7566E+00 dt_rel=  3.3456E-06
+CASE F-005 max_force_N=  5.9062E+01 snap_amp=  1.3356E+00 energy_J=  7.6441E-01 dt_rel=  2.6222E-06
+CASE F-006 max_force_N=  5.0610E+01 snap_amp=  1.2819E+00 energy_J=  1.8939E+00 dt_rel=  8.5091E-05
+CASE F-007 max_force_N=  4.3675E+01 snap_amp=  1.2331E+00 energy_J=  3.6650E+00 dt_rel=  8.6813E-06
+CASE F-008 max_force_N=  2.6872E+01 snap_amp=  1.0878E+00 energy_J=  4.7009E+00 dt_rel=  1.2874E-06
+CASE F-009 max_force_N=  5.7603E+01 snap_amp=  1.2758E+00 energy_J=  7.8531E-01 dt_rel=  2.5840E-04
+CASE F-010 max_force_N=  5.2095E+01 snap_amp=  1.2433E+00 energy_J=  1.9517E+00 dt_rel=  1.3179E-05
+CASE F-011 max_force_N=  4.6372E+01 snap_amp=  1.2071E+00 energy_J=  3.5422E+00 dt_rel=  2.3232E-04
+CASE F-012 max_force_N=  2.9603E+01 snap_amp=  1.0798E+00 energy_J=  4.7154E+00 dt_rel=  2.7778E-06
+CASE F-013 max_force_N=  6.5972E+01 snap_amp=  1.2781E+00 energy_J=  9.2091E-01 dt_rel=  9.5304E-04
+CASE F-014 max_force_N=  5.5804E+01 snap_amp=  1.2255E+00 energy_J=  1.8042E+00 dt_rel=  6.0049E-06
+CASE F-015 max_force_N=  4.8449E+01 snap_amp=  1.1835E+00 energy_J=  3.6191E+00 dt_rel=  3.5039E-04
+CASE F-016 max_force_N=  3.9214E+01 snap_amp=  1.1243E+00 energy_J=  6.2688E+00 dt_rel=  2.0568E-04
+BLOCK_SUMMARY lane=full block=0 completed=16/16 skipped=0 remaining=0 csv=/tmp/snap-full-check/full/block-000.csv
